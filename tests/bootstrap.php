@@ -164,11 +164,13 @@ class ProbeTile extends TileVisuWidgetsTile
     }
 }
 
-function tile(int $instanceID = 12345): ProbeTile
+// $standardbild: die meisten Prüfungen laufen mit Standardbild wie eine Instanz aus 1.0.x (neue Instanzen: aus)
+function tile(int $instanceID = 12345, bool $standardbild = true): ProbeTile
 {
     $m = new ProbeTile();
     $m->InstanceID = $instanceID;
     $m->Create();
+    if ($standardbild) $m->properties['BG_Off'] = true;
     return $m;
 }
 function latest(IPSModuleStrict $m): array { return json_decode(end($m->updates), true, 512, JSON_THROW_ON_ERROR); }

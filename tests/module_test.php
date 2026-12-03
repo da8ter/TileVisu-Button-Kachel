@@ -94,7 +94,7 @@ try {
 }
 
 world();
-$m = tile();
+$m = tile(12345, false);
 $expectedTypes = ['bgImage' => 'integer', 'BG_Off' => 'boolean', 'Schriftgroesse' => 'float', 'Bildtransparenz' => 'float',
     'Kachelhintergrundfarbe' => 'integer', 'InfoMenueSchriftfarbe' => 'integer'];
 for ($i = 1; $i <= 10; $i++) {
@@ -105,12 +105,12 @@ foreach (['NameSwitch', 'IconSwitch', 'VarIconSwitch', 'AssoSwitch', 'ColorSwitc
     for ($i = 1; $i <= 10; $i++) $expectedTypes["Schalter$i$flag"] = 'boolean';
 }
 check($m->propertyTypes === $expectedTypes, 'Create registers 87 properties with fixed types (unused SchalterNSchriftgroesse gone, Bildanzeige and SchalterNColorSwitch new)');
-check($m->properties['BG_Off'] === true && $m->properties['Schalter1NameSwitch'] === true && $m->properties['Schalter10IconSwitch'] === true
+check($m->properties['BG_Off'] === false && $m->properties['Schalter1NameSwitch'] === true && $m->properties['Schalter10IconSwitch'] === true
     && $m->properties['Schalter1VarIconSwitch'] === false && $m->properties['Schalter10AssoSwitch'] === true,
-    'Boolean defaults are real booleans with the old values');
+    'Boolean defaults are real booleans; new instances start without default background');
 check($m->properties['Schriftgroesse'] === 16.0 && $m->properties['Bildtransparenz'] === 0.7 && $m->properties['Schalter5Breite'] === 100.0
-    && $m->properties['Kachelhintergrundfarbe'] === 0 && $m->properties['InfoMenueSchriftfarbe'] === 0xFFFFFF && $m->properties['bgImage'] === 0,
-    'Numeric defaults unchanged, font size 16 px');
+    && $m->properties['Kachelhintergrundfarbe'] === -1 && $m->properties['InfoMenueSchriftfarbe'] === 0xFFFFFF && $m->properties['bgImage'] === 0,
+    'Numeric defaults: font size 16 px, no own tile background color (-1 = transparent)');
 
 $runlevel = 0;
 $m->ApplyChanges();
@@ -119,6 +119,8 @@ $runlevel = KR_READY;
 $m->MessageSink(0, 0, IPS_KERNELSTARTED, []);
 check(count($m->updates) === 1 && !isset($m->messages[0]), 'IPS_KERNELSTARTED runs ApplyChanges and drops the kernel subscription');
 check($m->references === [] && $m->messages === [], 'Nothing selected: no references and no subscriptions on ID 0');
+check(latest($m)['hintergrundfarbe'] === 'transparent' && !isset(latest($m)['bgimage']),
+    'A new instance shows neither the default background nor an own background color');
 
 // --- Erstaufbau und Payload wie bisher -----------------------------------------------------------------
 world();
@@ -159,7 +161,7 @@ check($state['schalter1'] === 'An' && $state['schalter1breite'] === 120.5 && $st
     'Switch values as before');
 check($state['schalter3color'] === '' && $state['schalter7icon'] === 'Door' && $state['schalter9altname'] === 'Neun' && $state['schalter1altname'] === '',
     'Colors, variable icons and alternative names as before');
-check($state['hintergrundfarbe'] === '#FFFFFFFFFFFFFFFF' && $state['infomenueschriftfarbe'] === '#FFFFFF'
+check($state['hintergrundfarbe'] === 'transparent' && $state['infomenueschriftfarbe'] === '#FFFFFF'
     && (float) $state['schriftgroesse'] === 24.0 && $state['transparenz'] === 0.7, 'Tile settings as before, transparent marker kept, an em font size not yet migrated goes out in px');
 check($state['bgimage'] === $defaultUri, 'Default background as before (hook not registered)');
 $watched = [101, 102, 103, 104, 105, 106, 107, 999, 109, 110];

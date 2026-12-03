@@ -29,12 +29,13 @@ class TileVisuWidgetsTile extends IPSModuleStrict
 
         // Drei Eigenschaften für die dargestellten Zähler
         $this->RegisterPropertyInteger("bgImage", 0);
-        $this->RegisterPropertyBoolean('BG_Off', true);
+        // Neue Instanzen ohne Standardbild und ohne eigene Hintergrundfarbe (-1 = transparent, die Kachelfarbe der Visu)
+        $this->RegisterPropertyBoolean('BG_Off', false);
         $this->RegisterPropertyFloat('Schriftgroesse', 16.0);
         $this->RegisterPropertyFloat('Bildtransparenz', 0.7);
         // 0 = Kachel ausfüllen (wie bis 1.0.x), 1 = auf Breite, 2 = auf Höhe skalieren, 3 = ganz anzeigen
         $this->RegisterPropertyInteger('Bildanzeige', 0);
-        $this->RegisterPropertyInteger('Kachelhintergrundfarbe', 0x000000);
+        $this->RegisterPropertyInteger('Kachelhintergrundfarbe', -1);
         $this->RegisterPropertyInteger('InfoMenueSchriftfarbe', 0xFFFFFF);
         $this->RegisterPropertyInteger('Schalter1', 0);
         $this->RegisterPropertyFloat('Schalter1Breite', 100);
@@ -320,8 +321,9 @@ class TileVisuWidgetsTile extends IPSModuleStrict
             }
         }
 
-        // sprintf('%06X', -1) ergibt #FFFFFFFFFFFFFFFF für „transparent“ – bleibt wie bisher
-        $result['hintergrundfarbe'] = '#' . sprintf('%06X', $this->ReadPropertyInteger('Kachelhintergrundfarbe'));
+        // -1 = keine eigene Hintergrundfarbe: die Kachel bleibt durchsichtig
+        $farbe = $this->ReadPropertyInteger('Kachelhintergrundfarbe');
+        $result['hintergrundfarbe'] = $farbe < 0 ? 'transparent' : '#' . sprintf('%06X', $farbe);
         $result['infomenueschriftfarbe'] = '#' . sprintf('%06X', $this->ReadPropertyInteger('InfoMenueSchriftfarbe'));
         // px, auch wenn Migrate eine em-Angabe noch nicht umgerechnet hat
         $result['schriftgroesse'] = self::FontPx($this->ReadPropertyFloat('Schriftgroesse'));
