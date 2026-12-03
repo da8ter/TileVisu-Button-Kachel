@@ -9,7 +9,7 @@ Support: https://community.symcon.de/t/html-kachelsammlung-bewohnerstatus-waerme
 1. [Funktionsumfang](#1-funktionsumfang)
 2. [Voraussetzungen](#2-voraussetzungen)
 3. [Software-Installation](#3-software-installation)
-4. [Einrichten der Instanzen in IP-Symcon](#4-einrichten-der-instanzen-in-ip-symcon)
+4. [Einrichten der Instanzen in Symcon](#4-einrichten-der-instanzen-in-symcon)
 5. [Kachelkonfiguration](#5-Kachelkonfiguration)
 
 ### 1. Funktionsumfang
@@ -18,7 +18,7 @@ Support: https://community.symcon.de/t/html-kachelsammlung-bewohnerstatus-waerme
 
 ### 2. Voraussetzungen
 
-- IP-Symcon ab Version 7.1
+- Symcon ab Version 8.1
 
 ### 3. Software-Installation
 
@@ -27,15 +27,15 @@ Support: https://community.symcon.de/t/html-kachelsammlung-bewohnerstatus-waerme
 https://github.com/da8ter/TileVisu-Button-Kachel.git
 
 
-### 4. Einrichten der Instanzen in IP-Symcon
+### 4. Einrichten der Instanzen in Symcon
 
- Unter 'Instanz hinzufügen' kann die Wallbox-Kachel mithilfe des Schnellfilters gefunden werden. (Suchbegriff: Button, TileVisu oder Kachel)  
+ Unter 'Instanz hinzufügen' kann die Button-Kachel mithilfe des Schnellfilters gefunden werden. (Suchbegriff: Button, TileVisu oder Kachel)
 	- Weitere Informationen zum Hinzufügen von Instanzen in der [Dokumentation der Instanzen](https://www.symcon.de/service/dokumentation/konzepte/instanzen/#Instanz_hinzufügen)
 
 ### 5. Kachelkonfiguration
 
 Grundsätzlicher Hinweis:
-Standardmäßig sind alle Objekte in der Kachelansicht ausgeblendet. Sie werden nur angezeigt, wenn du sie entsprechend konfigurierst. Bitte beachte, dass nicht alle Änderungen an der Konfiguration automatisch in der Kachelansicht sichtbar sind. Sollten Änderungen nicht sofort erscheinen, lade bitte die Seite oder den iFrame neu.
+Standardmäßig sind alle Objekte in der Kachelansicht ausgeblendet. Sie werden nur angezeigt, wenn du sie entsprechend konfigurierst. Änderungen werden mit „Übernehmen“ sofort in einer offenen Kachel sichtbar.
 
 __Kacheldesign__
 Name     | Beschreibung
@@ -43,14 +43,15 @@ Name     | Beschreibung
 Standard-Hintergrundbild|Ein-/Ausschalten des Standard-Hintergrundbildes.
 Hintergrundbild|Auswahl eines eigenen Medienobjekts als Hintergrund.
 Transparenz Bild|Einstellung der Transparenz des Hintergrundbildes, um es abzudunkeln oder farblich anzupassen. 
+Bildanzeige|Wie das Bild in der Kachel sitzt: Kachel ausfüllen (Vorgabe, schneidet überstehende Ränder ab), auf Breite skalieren, auf Höhe skalieren oder ganz anzeigen.
 Kachelhintergrundfarbe|Farbe des Kachelhintergrunds (wird nur bei eingestellter Bildtransparenz sichtbar)
 
 __Schalter__
 Name     | Beschreibung
 -------- | ------------------
-Schalter1|Bool-Variable die geschaltet werden soll. Die Variable benötigt ein Variablenprofil mit Assoziationen. Icon und die Farbe des Button werden aus dem Variablenprofil ausgelesen. Wenn dort keine Farbe eingestellt ist wird nur der Text angezeigt und kein farbiger Button!
+Schalter1|Bool-Variable, die geschaltet werden soll. Icon und Farbe des Buttons kommen aus ihrer Darstellung (Schalter, Aufzählung oder Wertanzeige; bei älteren Variablen aus dem Variablenprofil). Ist dort keine Farbe eingestellt, wird nur der Text angezeigt und kein farbiger Button.
 Einstellung|Öffnet ein Fenster mit weiteren Konfigurationsmöglichkeiten.
-Schriftgröße|Stellt die Schriftgröße der Buttonbeschriftung ein.
+Schriftgröße|Schriftgröße der Buttonbeschriftung in Pixeln (8 bis 500). Werte aus Version 1.0 (em) werden beim Update umgerechnet.
 Schalter 2 bis 10|siehe Schalter 1
 
 __Einstellungen__
@@ -58,7 +59,8 @@ Name     | Beschreibung
 -------- | ------------------
 Breite|Die Button-Breite in Pixel. Dies ist z.B. sinnvoll wenn der Aus-Status eine andere Textlänge hat als der Ein-Status und sich daraus eine unterschiedliche Button-Breite ergibt.
 Variablenname anzeigen|Anzeige des Variablennamen aus- oder einschalten.
-Icon anzeigen|Anzeige des Assoziationsicon aus- oder einschalten.
+Icon anzeigen|Anzeige des Icons aus der Darstellung (Option, Intervall oder Schalter) aus- oder einschalten.
 Variablen-Icon anzeigen|Zeigt statt des Assiziations-Icon das Variablen-Icon an.
 Wert anzeigen|Anzeige des Variablenwert aus- oder einschalten.
+Variablen-Farbe verwenden|Ein (Vorgabe): Button in der Farbe aus Darstellung oder Profil. Aus: Button ohne Farbe.
 Variablennamen überschreiben|Der eingegebenen Text wird an stelle des Variabelnnamen angezeigt.
