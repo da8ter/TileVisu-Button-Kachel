@@ -339,7 +339,8 @@
             justify-content: center;
             /* Abstand 10 px ergibt 8 px oben/unten und 5 px seitlich wie bis 1.0.x */
             margin: calc(var(--abstand, 10px) * 0.8) calc(var(--abstand, 10px) / 2);
-            padding: 7px;
+            /* Innenabstand wächst mit der Schrift (bei 16 px wie bisher 7/8 px), sonst klebt großer Text am Rand */
+            padding: max(7px, 0.15em) max(7px, 0.5em);
             border-radius: var(--eckenradius, 5px);
             cursor: pointer;
             border-width: 0px;

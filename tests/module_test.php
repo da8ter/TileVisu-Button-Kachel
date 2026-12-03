@@ -491,6 +491,8 @@ check(str_contains($html, 'scrollbar-width: none') && str_contains($html, '::-we
 check(str_contains($html, '.scrollen.ueberlauf .maindiv1') && str_contains($html, 'function pruefeUeberlauf()')
     && str_contains($html, 'leiste.parentElement.clientWidth') && str_contains($html, 'new ResizeObserver(pruefeUeberlauf)'),
     'While buttons must scroll, the right tile margin drops to 0 and returns once they fit with it');
+check(str_contains($html, 'padding: max(7px, 0.15em) max(7px, 0.5em);') && !preg_match('~^\s*padding: 7px;~m', $html),
+    'Button padding grows with the font size (7/8 px at 16 px as before)');
 foreach (['ButtonVolleBreite', 'ButtonEckenradius', 'ButtonAbstand', 'ButtonUmbruch'] as $feld) {
     check(str_contains($felder, '"name": "' . $feld . '"'), "Form offers $feld");
 }
