@@ -57,7 +57,7 @@ Schalter 2 bis 10|siehe Schalter 1
 __Einstellungen__
 Name     | Beschreibung
 -------- | ------------------
-Breite|Die Button-Breite in Pixel. Dies ist z.B. sinnvoll wenn der Aus-Status eine andere Textlänge hat als der Ein-Status und sich daraus eine unterschiedliche Button-Breite ergibt.
+Mindestbreite|Die Mindestbreite des Buttons in Pixel. Längere Texte oder eine größere Schrift machen den Button breiter. Sinnvoll z.B., wenn der Aus-Status eine andere Textlänge hat als der Ein-Status: Mit passender Mindestbreite springt der Button beim Schalten nicht.
 Variablenname anzeigen|Anzeige des Variablennamen aus- oder einschalten.
 Icon anzeigen|Anzeige des Icons aus der Darstellung (Option, Intervall oder Schalter) aus- oder einschalten.
 Variablen-Icon anzeigen|Zeigt statt des Assiziations-Icon das Variablen-Icon an.
