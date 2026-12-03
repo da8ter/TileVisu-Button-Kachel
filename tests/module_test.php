@@ -100,10 +100,11 @@ $expectedTypes = ['bgImage' => 'integer', 'BG_Off' => 'boolean', 'Schriftgroesse
 for ($i = 1; $i <= 10; $i++) {
     $expectedTypes += ["Schalter$i" => 'integer', "Schalter{$i}Breite" => 'float', "Schalter{$i}AltName" => 'string'];
 }
-foreach (['NameSwitch', 'IconSwitch', 'VarIconSwitch', 'AssoSwitch'] as $flag) {
+$expectedTypes = array_slice($expectedTypes, 0, 4, true) + ['Bildanzeige' => 'integer'] + array_slice($expectedTypes, 4, null, true);
+foreach (['NameSwitch', 'IconSwitch', 'VarIconSwitch', 'AssoSwitch', 'ColorSwitch'] as $flag) {
     for ($i = 1; $i <= 10; $i++) $expectedTypes["Schalter$i$flag"] = 'boolean';
 }
-check($m->propertyTypes === $expectedTypes, 'Create registers 76 properties with the same types (unused SchalterNSchriftgroesse gone)');
+check($m->propertyTypes === $expectedTypes, 'Create registers 87 properties with fixed types (unused SchalterNSchriftgroesse gone, Bildanzeige and SchalterNColorSwitch new)');
 check($m->properties['BG_Off'] === true && $m->properties['Schalter1NameSwitch'] === true && $m->properties['Schalter10IconSwitch'] === true
     && $m->properties['Schalter1VarIconSwitch'] === false && $m->properties['Schalter10AssoSwitch'] === true,
     'Boolean defaults are real booleans with the old values');
@@ -148,7 +149,7 @@ for ($i = 1; $i <= 10; $i++) {
     if (!in_array($i, [3, 5, 6], true)) $expected[] = "schalter{$i}icon";
     if ($i !== 4) $expected[] = "schalter{$i}asso";
 }
-array_push($expected, 'hintergrundfarbe', 'infomenueschriftfarbe', 'schriftgroesse', 'transparenz');
+array_push($expected, 'hintergrundfarbe', 'infomenueschriftfarbe', 'schriftgroesse', 'transparenz', 'bildanzeige');
 for ($i = 1; $i <= 10; $i++) $expected[] = "schalter{$i}altname";
 $expected[] = 'bgimage';
 check(array_keys($state) === $expected, 'Full update carries the same keys in the same order as before');
@@ -431,5 +432,27 @@ check($umgerechnet['configuration'] === ['Schriftgroesse' => 24.0, 'Schalter1' =
 check($mig->Migrate(json_encode(['configuration' => ['Schriftgroesse' => 16.0], 'attributes' => []])) === ''
     && $mig->Migrate(json_encode(['configuration' => [], 'attributes' => []])) === '', 'Migrate changes nothing for px values or without the property');
 check(str_contains($html, "wert + 'px'") && !str_contains($html, "wert + 'rem'"), 'The tile sets the font size in px');
+
+// --- Bildanzeige und Variablen-Farbe ------------------------------------------------------------------
+world();
+profile('Switch.Color', [assoc(0, 'Aus', 'Power', 0xFF0000), assoc(1, 'An', 'Bulb', 0x00FF00)], 'Light');
+variable(101, true, 'An', 'Licht', 'Switch.Color');
+$e = tile(12700);
+$e->properties['Schalter1'] = 101;
+$e->ApplyChanges();
+check($e->properties['Bildanzeige'] === 0 && latest($e)['bildanzeige'] === 0 && $e->properties['Schalter3ColorSwitch'] === true
+    && latest($e)['schalter1color'] === '00FF00', 'Defaults: image fills the tile as before, switches use the variable color');
+$e->properties['Bildanzeige'] = 3;
+$e->properties['Schalter1ColorSwitch'] = false;
+$e->ApplyChanges();
+check(latest($e)['bildanzeige'] === 3 && latest($e)['schalter1color'] === '', 'Image display and switched-off variable color reach the open tile with the full update');
+$GLOBALS['variables'][101]['value'] = false;
+$GLOBALS['variables'][101]['formatted'] = 'Aus';
+$e->MessageSink(0, 101, VM_UPDATE, [false, true, true, 1]);
+check(json_decode(end($e->updates), true)['Schalter1Color'] === '', 'Value changes keep the switched-off variable color');
+check(str_contains($html, "case 'bildanzeige'") && str_contains($html, '/ var(--bild-groesse, cover)') && !preg_match('~background-size:\s*cover~', $html),
+    'The tile maps the image display to background size and position; cover stays the fallback');
+$felder = (string) file_get_contents(__DIR__ . '/../Widgets/form.json');
+check(substr_count($felder, 'ColorSwitch"') === 10 && str_contains($felder, '"name": "Bildanzeige"'), 'Form offers the image display and a color switch per button');
 
 echo 'OK' . PHP_EOL;

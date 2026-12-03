@@ -209,9 +209,7 @@
             height: 100%;
             z-index: 1;
             opacity: var(--transparenz);
-            background: var(--background-image, none) bottom / cover no-repeat;
-            background-repeat: no-repeat;
-            background-size: cover;
+            background: var(--background-image, none) var(--bild-position, bottom) / var(--bild-groesse, cover) no-repeat;
 
         }
 
@@ -871,6 +869,13 @@
                     case 'transparenz':
                         root.style.setProperty('--transparenz', wert);
                         break;
+                    case 'bildanzeige': {
+                        // 0 Kachel ausfüllen (bisher), 1 auf Breite, 2 auf Höhe skalieren, 3 ganz anzeigen
+                        const anzeige = [['cover', 'bottom'], ['100% auto', 'center'], ['auto 100%', 'center'], ['contain', 'center']][wert] || ['cover', 'bottom'];
+                        root.style.setProperty('--bild-groesse', anzeige[0]);
+                        root.style.setProperty('--bild-position', anzeige[1]);
+                        break;
+                    }
                 }
             }
         }

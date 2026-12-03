@@ -32,6 +32,8 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         $this->RegisterPropertyBoolean('BG_Off', true);
         $this->RegisterPropertyFloat('Schriftgroesse', 16.0);
         $this->RegisterPropertyFloat('Bildtransparenz', 0.7);
+        // 0 = Kachel ausfüllen (wie bis 1.0.x), 1 = auf Breite, 2 = auf Höhe skalieren, 3 = ganz anzeigen
+        $this->RegisterPropertyInteger('Bildanzeige', 0);
         $this->RegisterPropertyInteger('Kachelhintergrundfarbe', 0x000000);
         $this->RegisterPropertyInteger('InfoMenueSchriftfarbe', 0xFFFFFF);
         $this->RegisterPropertyInteger('Schalter1', 0);
@@ -104,6 +106,17 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         $this->RegisterPropertyBoolean('Schalter8AssoSwitch', true);
         $this->RegisterPropertyBoolean('Schalter9AssoSwitch', true);
         $this->RegisterPropertyBoolean('Schalter10AssoSwitch', true);
+        // Farbe des Knopfs aus Darstellung oder Profil; aus = ohne Farbe
+        $this->RegisterPropertyBoolean('Schalter1ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter2ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter3ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter4ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter5ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter6ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter7ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter8ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter9ColorSwitch', true);
+        $this->RegisterPropertyBoolean('Schalter10ColorSwitch', true);
         // Visualisierungstyp auf 1 setzen, da wir HTML anbieten möchten
         $this->SetVisualizationType(1);
 
@@ -204,7 +217,7 @@ class TileVisuWidgetsTile extends IPSModuleStrict
             $value = $this->EncodeJSON([$VariableProperty => GetValueFormatted($variableID)]);
 
             //Icon und Farbe abrufen
-            $result[$VariableProperty . 'Color'] = $this->GetColor($variableID);
+            $result[$VariableProperty . 'Color'] = $this->GetColor($variableID, $VariableProperty);
 
             if ($VariableProperty !== 'bgImage') {
                 if ($this->ReadPropertyBoolean($VariableProperty . 'NameSwitch')) {
@@ -281,7 +294,7 @@ class TileVisuWidgetsTile extends IPSModuleStrict
                 $prefix = "schalter$i";
                 $result[$prefix] = $this->CheckAndGetValueFormatted("Schalter$i");
                 $result[$prefix . 'breite'] = $this->ReadPropertyFloat("Schalter{$i}Breite");
-                $result[$prefix . 'color'] = $this->GetColor($schalterID);
+                $result[$prefix . 'color'] = $this->GetColor($schalterID, "Schalter$i");
 
                 if ($this->ReadPropertyBoolean("Schalter{$i}NameSwitch")) {
                     $result[$prefix . 'name'] = IPS_GetName($schalterID);
@@ -308,6 +321,7 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         // px, auch wenn Migrate eine em-Angabe noch nicht umgerechnet hat
         $result['schriftgroesse'] = self::FontPx($this->ReadPropertyFloat('Schriftgroesse'));
         $result['transparenz'] = $this->ReadPropertyFloat('Bildtransparenz');
+        $result['bildanzeige'] = $this->ReadPropertyInteger('Bildanzeige');
         for ($i = 1; $i <= 10; $i++) {
             $result["schalter{$i}altname"] = $this->ReadPropertyString("Schalter{$i}AltName");
         }
@@ -479,8 +493,12 @@ class TileVisuWidgetsTile extends IPSModuleStrict
     }
 
 
-    private function GetColor(int $id): string
+    // Leer = keine Farbe (keine in der Darstellung oder Schalter „Variablen-Farbe verwenden“ aus)
+    private function GetColor(int $id, string $property): string
     {
+        if (!$this->ReadPropertyBoolean($property . 'ColorSwitch')) {
+            return '';
+        }
         $style = $this->ValueStyle($id);
         return $style['color'] === -1 ? '' : sprintf('%06X', $style['color']);
     }

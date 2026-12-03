@@ -32,7 +32,7 @@ Umfang und die Handprobe in einer Symcon-Testinstanz: `tests/README.md`.
 - **Push und Release nur auf Zuruf.** Release: `version`, `build` und `date` in `library.json` hochsetzen (`date` ist ein Unix-Zeitstempel).
 - **Öffentliches Repo:** keine IP-Adressen, Ports, Instanz-IDs, Token, Pfade unter `/Users/`, keine Personendaten – auch nicht in Tests und Kommentaren. FontAwesome Pro ist lizenziert: keine Font-Dateien, Kit-Kennungen oder Lizenzdaten.
 - **Symcon-Standards:** `strict_types`, `IPSModuleStrict` mit vollen Typen, Darstellungen statt Variablenprofilen, Texte über `locale.json`, Nutzertexte sagen „Symcon“.
-- **Kachel-Payload unverändert halten:** die 76 Eigenschaften (Stand 1.1.0), Idents und Payload-Schlüssel samt Reihenfolge sind durch die Tests festgeschrieben.
+- **Kachel-Payload unverändert halten:** die 87 Eigenschaften (Stand 1.1.0), Idents und Payload-Schlüssel samt Reihenfolge sind durch die Tests festgeschrieben.
 
 ## Wissen
 

@@ -47,6 +47,17 @@
                     "suffix": ""
                   },
                   {
+                    "type": "Select",
+                    "name": "Bildanzeige",
+                    "caption": "Image display",
+                    "options": [
+                      { "caption": "Fill tile", "value": 0 },
+                      { "caption": "Fit to width", "value": 1 },
+                      { "caption": "Fit to height", "value": 2 },
+                      { "caption": "Show whole image", "value": 3 }
+                    ]
+                  },
+                  {
                     "type": "SelectColor",
                     "allowTransparent": "false",
                     "name": "Kachelhintergrundfarbe",
@@ -120,6 +131,11 @@
                                                         "caption": "Display value"
                                                     },
                                                     {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter1ColorSwitch",
+                                                        "caption": "Use variable color"
+                                                    },
+                                                    {
                                                         "type": "ValidationTextBox",
                                                         "name": "Schalter1AltName",
                                                         "caption": "Overwrite variable name:"
@@ -174,6 +190,11 @@
                                                         "type": "CheckBox",
                                                         "name": "Schalter2AssoSwitch",
                                                         "caption": "Display value"
+                                                    },
+                                                    {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter2ColorSwitch",
+                                                        "caption": "Use variable color"
                                                     },
                                                     {
                                                         "type": "ValidationTextBox",
@@ -232,6 +253,11 @@
                                                         "caption": "Display value"
                                                     },
                                                     {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter3ColorSwitch",
+                                                        "caption": "Use variable color"
+                                                    },
+                                                    {
                                                         "type": "ValidationTextBox",
                                                         "name": "Schalter3AltName",
                                                         "caption": "Overwrite variable name:"
@@ -286,6 +312,11 @@
                                                         "type": "CheckBox",
                                                         "name": "Schalter4AssoSwitch",
                                                         "caption": "Display value"
+                                                    },
+                                                    {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter4ColorSwitch",
+                                                        "caption": "Use variable color"
                                                     },
                                                     {
                                                         "type": "ValidationTextBox",
@@ -344,6 +375,11 @@
                                                         "caption": "Display value"
                                                     },
                                                     {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter5ColorSwitch",
+                                                        "caption": "Use variable color"
+                                                    },
+                                                    {
                                                         "type": "ValidationTextBox",
                                                         "name": "Schalter5AltName",
                                                         "caption": "Overwrite variable name:"
@@ -398,6 +434,11 @@
                                                         "type": "CheckBox",
                                                         "name": "Schalter6AssoSwitch",
                                                         "caption": "Display value"
+                                                    },
+                                                    {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter6ColorSwitch",
+                                                        "caption": "Use variable color"
                                                     },
                                                     {
                                                         "type": "ValidationTextBox",
@@ -456,6 +497,11 @@
                                                         "caption": "Display value"
                                                     },
                                                     {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter7ColorSwitch",
+                                                        "caption": "Use variable color"
+                                                    },
+                                                    {
                                                         "type": "ValidationTextBox",
                                                         "name": "Schalter7AltName",
                                                         "caption": "Overwrite variable name:"
@@ -510,6 +556,11 @@
                                                         "type": "CheckBox",
                                                         "name": "Schalter8AssoSwitch",
                                                         "caption": "Display value"
+                                                    },
+                                                    {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter8ColorSwitch",
+                                                        "caption": "Use variable color"
                                                     },
                                                     {
                                                         "type": "ValidationTextBox",
@@ -568,6 +619,11 @@
                                                         "caption": "Display value"
                                                     },
                                                     {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter9ColorSwitch",
+                                                        "caption": "Use variable color"
+                                                    },
+                                                    {
                                                         "type": "ValidationTextBox",
                                                         "name": "Schalter9AltName",
                                                         "caption": "Overwrite variable name:"
@@ -622,6 +678,11 @@
                                                         "type": "CheckBox",
                                                         "name": "Schalter10AssoSwitch",
                                                         "caption": "Display value"
+                                                    },
+                                                    {
+                                                        "type": "CheckBox",
+                                                        "name": "Schalter10ColorSwitch",
+                                                        "caption": "Use variable color"
                                                     },
                                                     {
                                                         "type": "ValidationTextBox",
