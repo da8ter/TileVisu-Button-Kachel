@@ -112,6 +112,14 @@ function IPS_GetObject(int $id): array { $v = IPS_GetVariable($id); return ['Obj
 function IPS_GetName(int $id): string { return IPS_GetVariable($id)['name']; }
 function IPS_GetMedia(int $id): array { return $GLOBALS['media'][$id] ?? throw new RuntimeException('Media does not exist: ' . $id); }
 function IPS_GetMediaContent(int $id): string { $GLOBALS['mediaContentCalls']++; return IPS_GetMedia($id)['content']; }
+// Darstellung wie Symcon: eigene aus 'presentation', sonst „Altes Profil“ (PROFILE), ohne beides leer
+function IPS_GetVariablePresentation(int $id): array
+{
+    $v = IPS_GetVariable($id);
+    if (isset($v['presentation'])) return $v['presentation'];
+    $profile = $v['VariableCustomProfile'] ?: $v['VariableProfile'];
+    return $profile !== '' ? ['PRESENTATION' => '{4153A8D4-5C33-C65F-C1F3-7B61AAF99B1C}', 'PROFILE' => $profile] : [];
+}
 function IPS_VariableProfileExists(string $name): bool { return isset($GLOBALS['profiles'][$name]); }
 function IPS_GetVariableProfile(string $name): array { return $GLOBALS['profiles'][$name] ?? throw new RuntimeException('Profile does not exist: ' . $name); }
 function GetValue(int $id): mixed { return IPS_GetVariable($id)['value']; }

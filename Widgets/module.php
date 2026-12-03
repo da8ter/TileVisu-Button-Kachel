@@ -473,55 +473,92 @@ class TileVisuWidgetsTile extends IPSModuleStrict
 
     private function GetColor(int $id): string
     {
-        $variable = IPS_GetVariable($id);
-        $Value = GetValue($id);
-        $profile = $variable['VariableCustomProfile'] ?: $variable['VariableProfile'];
-
-        if ($profile && IPS_VariableProfileExists($profile)) {
-            $p = IPS_GetVariableProfile($profile);
-
-            foreach ($p['Associations'] as $association) {
-                // Bewusst lose verglichen: Assoziationswerte sind Floats, der Wert kann Boolean oder Integer sein
-                if (isset($association['Value'], $association['Color']) && $association['Value'] == $Value) {
-                    return $association['Color'] === -1 ? "" : sprintf('%06X', $association['Color']);
-                }
-            }
-        }
-        return "";
+        $style = $this->ValueStyle($id);
+        return $style['color'] === -1 ? '' : sprintf('%06X', $style['color']);
     }
 
-
+    // Icon des aktuellen Werts: Variablen-Icon ($varicon) oder aus Darstellung/Profil; "Transparent" = keins
     private function GetIcon(int $id, bool $varicon): string
     {
-        $variable = IPS_GetVariable($id);
-        $Value = GetValue($id);
-        //Abfragen ob das Variablen-Icon oder das Profil-Icon verwendet werden soll
         if ($varicon) {
-            $object = IPS_GetObject($id);
-            return $object['ObjectIcon'] !== '' ? $object['ObjectIcon'] : 'Transparent';
+            $icon = IPS_GetObject($id)['ObjectIcon'];
+        } else {
+            $icon = $this->ValueStyle($id)['icon'];
         }
+        return $icon !== '' ? $icon : 'Transparent';
+    }
 
-        // Profil-Icon abrufen
-        $profile = $variable['VariableCustomProfile'] ?: $variable['VariableProfile'];
-        $icon = '';
+    // Farbe (-1 = keine) und Icon ('' = keins) des aktuellen Werts. Darstellungen: Optionen (Aufzählung,
+    // Wertanzeige), Intervalle, Schalter, sonst ICON/COLOR der Darstellung. Ein Profil zählt nur als
+    // Darstellung „Altes Profil“ oder ganz ohne Darstellung, wie bisher: Assoziation, sonst Profil-Icon.
+    private function ValueStyle(int $id): array
+    {
+        $value = GetValue($id);
+        $presentation = IPS_GetVariablePresentation($id);
+        if (isset($presentation['PRESENTATION']) && !isset($presentation['PROFILE'])) {
+            return self::PresentationStyle($presentation, $value);
+        }
+        $variable = IPS_GetVariable($id);
+        $profile = $presentation['PROFILE'] ?? ($variable['VariableCustomProfile'] ?: $variable['VariableProfile']);
+        $style = ['color' => -1, 'icon' => ''];
+        if (!is_string($profile) || $profile === '' || !IPS_VariableProfileExists($profile)) {
+            return $style;
+        }
+        $p = IPS_GetVariableProfile($profile);
+        foreach ($p['Associations'] as $association) {
+            if (isset($association['Value'], $association['Color']) && $association['Value'] == $value) {
+                $style['color'] = (int) $association['Color'];
+                break;
+            }
+        }
+        foreach ($p['Associations'] as $association) {
+            if (isset($association['Value']) && ($association['Icon'] ?? '') != '' && $association['Value'] == $value) {
+                $style['icon'] = (string) $association['Icon'];
+                break;
+            }
+        }
+        if ($style['icon'] === '' && ($p['Icon'] ?? '') != '') {
+            $style['icon'] = (string) $p['Icon'];
+        }
+        return $style;
+    }
 
-        if ($profile && IPS_VariableProfileExists($profile)) {
-            $p = IPS_GetVariableProfile($profile);
-
-            foreach ($p['Associations'] as $association) {
-                // Bewusst lose verglichen, siehe GetColor
-                if (isset($association['Value']) && $association['Icon'] !== '' && $association['Value'] == $Value) {
-                    $icon = $association['Icon'];
+    private static function PresentationStyle(array $presentation, mixed $value): array
+    {
+        $color = isset($presentation['COLOR']) && is_numeric($presentation['COLOR']) ? (int) $presentation['COLOR'] : -1;
+        $icon = is_string($presentation['ICON'] ?? null) ? $presentation['ICON'] : '';
+        // Schalter: eigenes Icon für Aus nur mit USE_ICON_FALSE
+        if (isset($presentation['ICON_TRUE'])) {
+            $icon = (string) (!$value && !empty($presentation['USE_ICON_FALSE']) ? ($presentation['ICON_FALSE'] ?? '') : $presentation['ICON_TRUE']);
+        }
+        // Aufzählung: Color; Wertanzeige: ColorValue nur mit ColorActive. Icon nur mit IconActive.
+        $apply = static function (array $o) use (&$color, &$icon): void {
+            $c = array_key_exists('ColorActive', $o) ? ($o['ColorActive'] ? ($o['ColorValue'] ?? -1) : -1) : ($o['Color'] ?? -1);
+            if (is_numeric($c) && (int) $c !== -1) {
+                $color = (int) $c;
+            }
+            if (!empty($o['IconActive']) && is_string($o['IconValue'] ?? null) && $o['IconValue'] !== '') {
+                $icon = $o['IconValue'];
+            }
+        };
+        $options = json_decode((string) ($presentation['OPTIONS'] ?? ''), true);
+        foreach (is_array($options) ? $options : [] as $option) {
+            if (is_array($option) && array_key_exists('Value', $option) && $option['Value'] == $value) {
+                $apply($option);
+                break;
+            }
+        }
+        if (!empty($presentation['INTERVALS_ACTIVE']) && is_numeric($value)) {
+            $intervals = json_decode((string) ($presentation['INTERVALS'] ?? ''), true);
+            foreach (is_array($intervals) ? $intervals : [] as $interval) {
+                if (is_array($interval) && is_numeric($interval['IntervalMinValue'] ?? null) && is_numeric($interval['IntervalMaxValue'] ?? null)
+                    && $value >= $interval['IntervalMinValue'] && $value <= $interval['IntervalMaxValue']) {
+                    $apply($interval);
                     break;
                 }
             }
-
-            if ($icon === '' && isset($p['Icon']) && $p['Icon'] !== '') {
-                $icon = $p['Icon'];
-            }
         }
-
-        return $icon === '' ? 'Transparent' : $icon;
+        return ['color' => $color, 'icon' => $icon];
     }
 
 }

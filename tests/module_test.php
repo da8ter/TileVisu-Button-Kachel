@@ -374,4 +374,41 @@ if ($gitCode !== 0) {
         'Counter-check: without the filter (' . VOR_FILTER . ') exactly the ' . count($still) . ' checks expecting no message fail');
 }
 
+// --- Farbe und Icon aus Darstellungen ------------------------------------------------------------------
+world();
+profile('Versteckt', [assoc(1, 'x', 'Bulb', 0xFF0000)], 'Bulb');
+$d = tile(12500);
+$stil = static function (mixed $wert, array $darstellung, string $profil = '') use ($d): array {
+    variable(20500, $wert, 'Text', 'Darstellung', $profil);
+    $GLOBALS['variables'][20500]['presentation'] = $darstellung;
+    $d->properties['Schalter1'] = 20500;
+    $d->ApplyChanges();
+    $voll = latest($d);
+    return [$voll['schalter1color'], $voll['schalter1icon'] ?? null];
+};
+$aufzaehlung = ['PRESENTATION' => '{52D9E126-D7D2-2CBB-5E62-4CF7BA7C5D82}', 'ICON' => '', 'OPTIONS' => json_encode([
+    ['Value' => 0, 'Caption' => 'Aus', 'Color' => -1, 'IconActive' => false, 'IconValue' => ''],
+    ['Value' => 1, 'Caption' => 'An', 'Color' => 0x0080FF, 'IconActive' => true, 'IconValue' => 'person-walking'],
+])];
+check($stil(1, $aufzaehlung, 'Versteckt') === ['0080FF', 'person-walking'], 'Enumeration: color and icon of the matching option (a profile underneath does not count)');
+check($stil(0, $aufzaehlung) === ['', null], 'Enumeration option without color and icon: no color, no icon');
+$wertanzeige = ['PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}', 'ICON' => 'bolt', 'OPTIONS' => json_encode([
+    ['Value' => true, 'Caption' => 'An', 'ColorActive' => false, 'ColorValue' => 0x00FF00, 'IconActive' => false, 'IconValue' => 'acorn'],
+    ['Value' => false, 'Caption' => 'Aus', 'ColorActive' => true, 'ColorValue' => 0xF55243, 'IconActive' => true, 'IconValue' => 'person-walking'],
+])];
+check($stil(true, $wertanzeige) === ['', 'bolt'], 'Value presentation: inactive color and icon of an option do not count, icon of the presentation instead');
+check($stil(false, $wertanzeige) === ['F55243', 'person-walking'], 'Value presentation: active color and icon of an option');
+$intervalle = ['PRESENTATION' => '{3319437D-7CDE-699D-750A-3C6A3841FA75}', 'ICON' => '', 'INTERVALS_ACTIVE' => true, 'INTERVALS' => json_encode([
+    ['IntervalMinValue' => 0, 'IntervalMaxValue' => 20, 'ColorActive' => true, 'ColorValue' => -1, 'IconActive' => false, 'IconValue' => ''],
+    ['IntervalMinValue' => 21, 'IntervalMaxValue' => 100, 'ColorActive' => true, 'ColorValue' => 0x00FF00, 'IconActive' => true, 'IconValue' => 'plug'],
+])];
+check($stil(53, $intervalle) === ['00FF00', 'plug'] && $stil(5, $intervalle) === ['', null], 'Value presentation with intervals: color and icon of the interval the value lies in');
+check($stil(53, ['INTERVALS_ACTIVE' => false] + $intervalle) === ['', null], 'Inactive intervals do not count');
+$schalter = ['PRESENTATION' => '{60AE6B26-B3E2-BDB1-A3A9-BE232C2A4A7C}', 'ICON_TRUE' => 'lightbulb-on', 'ICON_FALSE' => 'lightbulb', 'USE_ICON_FALSE' => true];
+check($stil(false, $schalter) === ['', 'lightbulb'] && $stil(true, $schalter) === ['', 'lightbulb-on']
+    && $stil(false, ['USE_ICON_FALSE' => false] + $schalter) === ['', 'lightbulb-on'], 'Switch: icon for on, own icon for off only with USE_ICON_FALSE');
+$d->MessageSink(0, 20500, VM_UPDATE, []);
+check(json_decode(end($d->updates), true)['Schalter1Color'] === '' && json_decode(end($d->updates), true)['Schalter1icon'] === 'lightbulb-on',
+    'Value changes use the presentation as well');
+
 echo 'OK' . PHP_EOL;
