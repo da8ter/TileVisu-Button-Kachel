@@ -411,4 +411,12 @@ $d->MessageSink(0, 20500, VM_UPDATE, []);
 check(json_decode(end($d->updates), true)['Schalter1Color'] === '' && json_decode(end($d->updates), true)['Schalter1icon'] === 'lightbulb-on',
     'Value changes use the presentation as well');
 
+// --- Kachel: Farbe, Icon-Container, Zurücksetzen ------------------------------------------------------
+check(preg_match_all('~<span class="hidden" id="schalter(\d+)icon"~', $html) === 10 && !str_contains($html, '<img class="hidden" id="schalter'),
+    'All ten icons sit in a container: the icon block replaces the <i> without keeping its id');
+check(str_contains($html, "'#' + wert") && str_contains($html, "removeProperty('--schalter' + n + 'color')"),
+    'The tile turns the hex color into a CSS color and removes it when empty');
+check(str_contains($html, "schluessel.indexOf('hintergrundfarbe') >= 0") && str_contains($html, 'function resetSchalter(n)'),
+    'A full update resets all switches first, so switched-off parts disappear');
+
 echo 'OK' . PHP_EOL;

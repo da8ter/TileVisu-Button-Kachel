@@ -751,485 +751,127 @@
 
 
 
+        // Schalter ohne Inhalt: Knopf und Teile ausgeblendet, Texte, Icon und Farbe zurückgesetzt.
+        // Die folgende Nachricht blendet wieder ein, was noch eingeschaltet ist.
+        function resetSchalter(n) {
+            const knopf = document.getElementById('schalter' + n);
+            if (!knopf) return;
+            knopf.className = 'hidden';
+            ['icon', 'name', 'doppelpunkt', 'asso'].forEach(function (teil) {
+                const element = document.getElementById('schalter' + n + teil);
+                element.className = 'hidden';
+                if (teil !== 'doppelpunkt') element.textContent = '';
+            });
+            document.documentElement.style.removeProperty('--schalter' + n + 'color');
+        }
+
+        // Ein Teil eines Schalters (n = 1 bis 10)
+        function schalterTeil(n, teil, wert) {
+            const root = document.documentElement;
+            const knopf = document.getElementById('schalter' + n);
+            const element = document.getElementById('schalter' + n + teil);
+            switch (teil) {
+                case 'asso':
+                    element.className = 'schalter' + n + 'asso';
+                    knopf.className = 'schalter' + n;
+                    element.textContent = wert;
+                    if (!document.getElementById('schalter' + n + 'name').classList.contains('hidden')) {
+                        document.getElementById('schalter' + n + 'doppelpunkt').className = 'schalter' + n + 'asso';
+                    }
+                    break;
+                case 'icon': {
+                    // Jedes Mal ein neues <i>: der Icon-Baustein ersetzt es durch ein SVG und zeichnet bei einem
+                    // Klassenwechsel ohne ID neu, deshalb hält nur der Container die ID.
+                    element.textContent = '';
+                    if (wert === 'Transparent') {
+                        element.className = 'hidden';
+                        break;
+                    }
+                    const icon = document.createElement('i');
+                    icon.className = 'schaltericon fa-light fa-' + String(iconMapping[wert] || wert).toLowerCase();
+                    element.appendChild(icon);
+                    element.className = '';
+                    knopf.className = 'schalter' + n;
+                    break;
+                }
+                case 'name':
+                    element.className = 'schalter' + n + 'name';
+                    knopf.className = 'schalter' + n;
+                    element.textContent = wert;
+                    break;
+                case 'altname':
+                    if (wert != '') {
+                        const name = document.getElementById('schalter' + n + 'name');
+                        name.className = 'schalter' + n + 'name';
+                        knopf.className = 'schalter' + n;
+                        name.textContent = wert;
+                    }
+                    break;
+                case 'breite':
+                    root.style.setProperty('--schalter' + n + 'breite', wert + 'px');
+                    break;
+                case 'color':
+                    // Farbe als Hex ohne #; leer = keine Farbe aus Darstellung oder Profil
+                    if (wert) {
+                        root.style.setProperty('--schalter' + n + 'color', '#' + wert);
+                    } else {
+                        root.style.removeProperty('--schalter' + n + 'color');
+                    }
+                    break;
+            }
+        }
+
         function handleMessage(data) {
-            //console.log('Rohdaten empfangen:', data);
-
             const decodedData = JSON.parse(data);
+            const root = document.documentElement;
+            const schluessel = Object.keys(decodedData).map(function (k) { return k.toLowerCase(); });
 
-            //console.log('Decodierte Daten:', decodedData);
+            // Volle Nachricht (Erstaufbau, Übernehmen): alles zurücksetzen, die Nachricht zeigt, was bleibt.
+            // Details eines Schalters (Wertänderung, enden mit seinem AltName): nur diesen Schalter.
+            if (schluessel.indexOf('hintergrundfarbe') >= 0) {
+                for (let n = 1; n <= 10; n++) resetSchalter(n);
+                document.querySelector('.maindiv1').style.removeProperty('--background-image');
+            } else {
+                schluessel.forEach(function (k) {
+                    const treffer = /^schalter(\d+)altname$/.exec(k);
+                    if (treffer) resetSchalter(treffer[1]);
+                });
+            }
 
             for (const parameter in decodedData) {
-                //console.log('Aktueller Parameter:', parameter, 'Wert:', decodedData[parameter]);
-
-                const element = document.getElementById(parameter.toLowerCase());
-                const parameter2 = String(parameter).toLowerCase();
-                //console.log('Aktueller Parameter:', parameter, 'Wert:', decodedData[parameter]);
-                var root = document.documentElement;
-                // Abhängig vom Parameter werden allerdings verschiedene Werte angepasst
-                switch (parameter2) {
+                const wert = decodedData[parameter];
+                const name = String(parameter).toLowerCase();
+                const teil = /^schalter(\d+)(asso|icon|name|altname|breite|color)$/.exec(name);
+                if (teil) {
+                    schalterTeil(teil[1], teil[2], wert);
+                    continue;
+                }
+                switch (name) {
                     case 'bgimage':
-                        const mainDiv = document.querySelector('.maindiv1');
-                        mainDiv.style.setProperty('--background-image', 'url(' + decodedData[parameter] + ')');
+                        document.querySelector('.maindiv1').style.setProperty('--background-image', 'url(' + wert + ')');
                         break;
-
-                    case 'schalter1asso':
-                        element.className = 'schalter1asso';
-                        schalter1.className = 'schalter1';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter1name").classList.contains("hidden")) schalter1doppelpunkt.className = 'schalter1asso';
-                        break;
-                    case 'schalter1icon':
-                        if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter1name':
-                        element.className = 'schalter1name';
-                        schalter1.className = 'schalter1';
-                        element.textContent = decodedData[parameter];
-                        break;
-                    case 'schalter1altname':
-                        if (decodedData[parameter] != '') {
-                            schalter1name.className = 'schalter1name';
-                            schalter1.className = 'schalter1';
-                            schalter1name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter2asso':
-                        element.className = 'schalter2asso';
-                        schalter2.className = 'schalter2';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter2name").classList.contains("hidden")) schalter2doppelpunkt.className = 'schalter2asso';
-                        break;
-                    case 'schalter2icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter2name':
-                        element.className = 'schalter2name';
-                        element.textContent = decodedData[parameter];
-                        schalter2.className = 'schalter2';
-                        break;
-                    case 'schalter2altname':
-                        if (decodedData[parameter] != '') {
-                            schalter2name.className = 'schalter2name';
-                            schalter2.className = 'schalter2';
-                            schalter2name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter3asso':
-                        element.className = 'schalter3asso';
-                        schalter3.className = 'schalter3';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter3name").classList.contains("hidden")) schalter3doppelpunkt.className = 'schalter3asso';
-                        break;
-                    case 'schalter3icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter3name':
-                        element.className = 'schalter3name';
-                        schalter3.className = 'schalter3';
-                        element.textContent = decodedData[parameter];
-                        break;
-                    case 'schalter3altname':
-                        if (decodedData[parameter] != '') {
-                            schalter3name.className = 'schalter3name';
-                            schalter3.className = 'schalter3';
-                            schalter3name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter4asso':
-                        element.className = 'schalter4asso';
-                        schalter4.className = 'schalter4';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter4name").classList.contains("hidden")) schalter4doppelpunkt.className = 'schalter4asso';
-                        break;
-                    case 'schalter4icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter4name':
-                        element.className = 'schalter4name';
-                        element.textContent = decodedData[parameter];
-                        schalter4.className = 'schalter4';
-                        break;
-                    case 'schalter4altname':
-                        if (decodedData[parameter] != '') {
-                            schalter4name.className = 'schalter4name';
-                            schalter4.className = 'schalter4';
-                            schalter4name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter5asso':
-                        element.className = 'schalter5asso';
-                        schalter5.className = 'schalter5';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter5name").classList.contains("hidden")) schalter5doppelpunkt.className = 'schalter5asso';
-                        break;
-                    case 'schalter5icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter5name':
-                        element.className = 'schalter5name';
-                        schalter5.className = 'schalter5';
-                        element.textContent = decodedData[parameter];
-                        break;
-                    case 'schalter5altname':
-                        if (decodedData[parameter] != '') {
-                            schalter5name.className = 'schalter5name';
-                            schalter5.className = 'schalter5';
-                            schalter5name.textContent = decodedData[parameter];
-                        }
-                        break;
-
-
-
-                    case 'schalter6asso':
-                        element.className = 'schalter6asso';
-                        schalter6.className = 'schalter6';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter6name").classList.contains("hidden")) schalter6doppelpunkt.className = 'schalter6asso';
-                        break;
-                    case 'schalter6icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter6name':
-                        element.className = 'schalter6name';
-                        schalter6.className = 'schalter6';
-                        element.textContent = decodedData[parameter];
-                        break;
-                    case 'schalter6altname':
-                        if (decodedData[parameter] != '') {
-                            schalter6name.className = 'schalter6name';
-                            schalter6.className = 'schalter6';
-                            schalter6name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter7asso':
-                        element.className = 'schalter7asso';
-                        schalter7.className = 'schalter7';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter7name").classList.contains("hidden")) schalter7doppelpunkt.className = 'schalter7asso';
-                        break;
-                    case 'schalter7icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter7name':
-                        element.className = 'schalter7name';
-                        element.textContent = decodedData[parameter];
-                        schalter7.className = 'schalter7';
-                        break;
-                    case 'schalter7altname':
-                        if (decodedData[parameter] != '') {
-                            schalter7name.className = 'schalter7name';
-                            schalter7.className = 'schalter7';
-                            schalter7name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter8asso':
-                        element.className = 'schalter8asso';
-                        schalter8.className = 'schalter8';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter8name").classList.contains("hidden")) schalter8doppelpunkt.className = 'schalter8asso';
-                        break;
-                    case 'schalter8icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter8name':
-                        element.className = 'schalter8name';
-                        schalter8.className = 'schalter8';
-                        element.textContent = decodedData[parameter];
-                        break;
-                    case 'schalter8altname':
-                        if (decodedData[parameter] != '') {
-                            schalter8name.className = 'schalter8name';
-                            schalter8.className = 'schalter8';
-                            schalter8name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter9asso':
-                        element.className = 'schalter9asso';
-                        schalter9.className = 'schalter9';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter9name").classList.contains("hidden")) schalter9doppelpunkt.className = 'schalter9asso';
-                        break;
-                    case 'schalter9icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter9name':
-                        element.className = 'schalter9name';
-                        element.textContent = decodedData[parameter];
-                        schalter9.className = 'schalter9';
-                        break;
-                    case 'schalter9altname':
-                        if (decodedData[parameter] != '') {
-                            schalter9name.className = 'schalter9name';
-                            schalter9.className = 'schalter9';
-                            schalter9name.textContent = decodedData[parameter];
-                        }
-                        break;
-                    case 'schalter10asso':
-                        element.className = 'schalter10asso';
-                        schalter10.className = 'schalter10';
-                        element.textContent = decodedData[parameter];
-                        if (!document.getElementById("schalter10name").classList.contains("hidden")) schalter10doppelpunkt.className = 'schalter10asso';
-                        break;
-                    case 'schalter10icon':
-                    if (decodedData[parameter] !== "Transparent") {
-                            // Hole das Icon-Mapping
-                            const originalIcon = decodedData[parameter];
-                            const mappedIcon = iconMapping[originalIcon] || originalIcon; // Fallback auf das Original, wenn kein Mapping vorhanden
-
-                            // Element sichtbar machen und Klassen hinzufügen
-                            element.classList.remove('hidden');
-                            element.classList.add('schaltericon');
-                            element.classList.add('fa-light');
-                            element.classList.add('fa-' + mappedIcon.toLowerCase());
-
-
-                        } else {
-                            // Element ausblenden, wenn Transparent
-                            element.classList.add('hidden');
-                        }
-                        break;
-                    case 'schalter10name':
-                        element.className = 'schalter10name';
-                        schalter10.className = 'schalter10';
-                        element.textContent = decodedData[parameter];
-                        break;
-                    case 'schalter10altname':
-                        if (decodedData[parameter] != '') {
-                            schalter10name.className = 'schalter10name';
-                            schalter10.className = 'schalter10';
-                            schalter10name.textContent = decodedData[parameter];
-                        }
-                        break;
-
-
-
-
-
                     case 'schriftgroesse':
-                        root.style.setProperty('--schriftgroesse', decodedData[parameter] + 'rem');
-                        break;
-                    case 'schalter1breite':
-                        root.style.setProperty('--schalter1breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter2breite':
-                        root.style.setProperty('--schalter2breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter3breite':
-                        root.style.setProperty('--schalter3breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter4breite':
-                        root.style.setProperty('--schalter4breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter5breite':
-                        root.style.setProperty('--schalter5breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter6breite':
-                        root.style.setProperty('--schalter6breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter7breite':
-                        root.style.setProperty('--schalter7breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter8breite':
-                        root.style.setProperty('--schalter8breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter9breite':
-                        root.style.setProperty('--schalter9breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter10breite':
-                        root.style.setProperty('--schalter10breite', decodedData[parameter] + 'px');
-                        break;
-                    case 'schalter1color':
-                        root.style.setProperty('--schalter1color', decodedData[parameter]);
-                        break;
-                    case 'schalter2color':
-                        root.style.setProperty('--schalter2color', decodedData[parameter]);
-                        break;
-                    case 'schalter3color':
-                        root.style.setProperty('--schalter3color', decodedData[parameter]);
-                        break;
-                    case 'schalter4color':
-                        root.style.setProperty('--schalter4color', decodedData[parameter]);
-                        break;
-                    case 'schalter5color':
-                        root.style.setProperty('--schalter5color', decodedData[parameter]);
-                        break;
-                    case 'schalter6color':
-                        root.style.setProperty('--schalter6color', decodedData[parameter]);
-                        break;
-                    case 'schalter7color':
-                        root.style.setProperty('--schalter7color', decodedData[parameter]);
-                        break;
-                    case 'schalter8color':
-                        root.style.setProperty('--schalter8color', decodedData[parameter]);
-                        break;
-                    case 'schalter9color':
-                        root.style.setProperty('--schalter9color', decodedData[parameter]);
-                        break;
-                    case 'schalter10color':
-                        root.style.setProperty('--schalter10color', decodedData[parameter]);
+                        root.style.setProperty('--schriftgroesse', wert + 'rem');
                         break;
                     case 'hintergrundfarbe':
-                        root.style.setProperty('--hintergrundfarbe', decodedData[parameter]);
+                        root.style.setProperty('--hintergrundfarbe', wert);
                         break;
                     case 'infoschriftfarbe':
-                        root.style.setProperty('--infoschriftfarbe', decodedData[parameter]);
+                        root.style.setProperty('--infoschriftfarbe', wert);
                         break;
                     case 'infomenuefontsize':
-                        root.style.setProperty('--infomenuefontsize', decodedData[parameter] + 'em');
+                        root.style.setProperty('--infomenuefontsize', wert + 'em');
                         break;
                     case 'infomenueschriftfarbe':
-                        root.style.setProperty('--infomenueschriftfarbe', decodedData[parameter]);
+                        root.style.setProperty('--infomenueschriftfarbe', wert);
                         break;
                     case 'infomenuehintergrundfarbe':
-                        root.style.setProperty('--infomenuehintergrundfarbe', decodedData[parameter]);
-
+                        root.style.setProperty('--infomenuehintergrundfarbe', wert);
                         break;
                     case 'transparenz':
-                        root.style.setProperty('--transparenz', decodedData[parameter]);
-                        break;
-
-                    default:
-                        //console.log('Setze innerHTML für', parameter);
-                        // Setze innerHTML nur, wenn das Element gefunden wurde
-                        //element.innerHTML = decodedData[parameter];<i id="temp_icon" class="fa-solid fa-house-chimney-user icon"></i>
+                        root.style.setProperty('--transparenz', wert);
                         break;
                 }
-
             }
         }
     </script>
@@ -1242,70 +884,70 @@
             <div class="menueleisterechts">
 
                 <button id="schalter1" class="hidden" onclick="requestAction('Schalter1', 1);">
-                    <i class="hidden" id="schalter1icon" style="margin-right: 5px;"></i>
+                    <span class="hidden" id="schalter1icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter1name"></p>
                     <p class="hidden" id="schalter1doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter1asso"></p>
                 </button>
 
                 <button id="schalter2" class="hidden" onclick="requestAction('Schalter2', 1);">
-                    <img class="hidden" id="schalter2icon" src="">
+                    <span class="hidden" id="schalter2icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter2name"></p>
                     <p class="hidden" id="schalter2doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter2asso"></p>
                 </button>
 
                 <button id="schalter3" class="hidden" onclick="requestAction('Schalter3', 1);">
-                    <img class="hidden" id="schalter3icon" src="">
+                    <span class="hidden" id="schalter3icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter3name"></p>
                     <p class="hidden" id="schalter3doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter3asso"></p>
                 </button>
 
                 <button id="schalter4" class="hidden" onclick="requestAction('Schalter4', 1);">
-                    <img class="hidden" id="schalter4icon" src="">
+                    <span class="hidden" id="schalter4icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter4name"></p>
                     <p class="hidden" id="schalter4doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter4asso"></p>
                 </button>
 
                 <button id="schalter5" class="hidden" onclick="requestAction('Schalter5', 1);">
-                    <img class="hidden" id="schalter5icon" src="">
+                    <span class="hidden" id="schalter5icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter5name"></p>
                     <p class="hidden" id="schalter5doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter5asso"></p>
                 </button>
 
-                <button id="schalter6" class="hidden" onclick="requestAction('Schalter6', 6);">
-                    <img class="hidden" id="schalter6icon" src="">
+                <button id="schalter6" class="hidden" onclick="requestAction('Schalter6', 1);">
+                    <span class="hidden" id="schalter6icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter6name"></p>
                     <p class="hidden" id="schalter6doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter6asso"></p>
                 </button>
 
                 <button id="schalter7" class="hidden" onclick="requestAction('Schalter7', 1);">
-                    <img class="hidden" id="schalter7icon" src="">
+                    <span class="hidden" id="schalter7icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter7name"></p>
                     <p class="hidden" id="schalter7doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter7asso"></p>
                 </button>
 
                 <button id="schalter8" class="hidden" onclick="requestAction('Schalter8', 1);">
-                    <img class="hidden" id="schalter8icon" src="">
+                    <span class="hidden" id="schalter8icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter8name"></p>
                     <p class="hidden" id="schalter8doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter8asso"></p>
                 </button>
 
                 <button id="schalter9" class="hidden" onclick="requestAction('Schalter9', 1);">
-                    <img class="hidden" id="schalter9icon" src="">
+                    <span class="hidden" id="schalter9icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter9name"></p>
                     <p class="hidden" id="schalter9doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter9asso"></p>
                 </button>
 
                 <button id="schalter10" class="hidden" onclick="requestAction('Schalter10', 1);">
-                    <img class="hidden" id="schalter10icon" src="">
+                    <span class="hidden" id="schalter10icon" style="margin-right: 5px;"></span>
                     <p class="hidden" id="schalter10name"></p>
                     <p class="hidden" id="schalter10doppelpunkt">:&nbsp;</p>
                     <p class="hidden" id="schalter10asso"></p>
