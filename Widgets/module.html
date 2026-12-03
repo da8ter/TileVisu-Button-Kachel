@@ -266,8 +266,16 @@
             display: none;
         }
 
+        /* Beim Scrollen wird nicht gekürzt: jeder Button so breit wie sein Inhalt, mindestens die Mindestbreite */
         .scrollen .menueleisterechts > button {
             flex-shrink: 0;
+            min-width: var(--mindestbreite, 0px);
+            max-width: none;
+        }
+
+        .scrollen.vollbreite .menueleisterechts > button {
+            width: auto;
+            min-width: calc(100% - var(--abstand, 10px));
         }
 
         /* Muss gescrollt werden, laufen die Buttons links und rechts bis an den Kachelrand.
@@ -354,7 +362,8 @@
             font-size: var(--schriftgroesse);
             box-sizing: border-box;
             white-space: nowrap;
-            /* nie breiter als die Kachel: zu langer Text endet mit … */
+            /* nie breiter als die Kachel: zu langer Text endet mit … (nicht beim Scrollen, siehe unten) */
+            min-width: min(var(--mindestbreite, 0px), calc(100% - var(--abstand, 10px)));
             max-width: calc(100% - var(--abstand, 10px));
             overflow: hidden;
         }
@@ -372,51 +381,51 @@
 
         .schalter1 {
             background-color: var(--schalter1color);
-            min-width: min(var(--schalter1breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter1breite);
         }
 
         .schalter2 {
             background-color: var(--schalter2color);
-            min-width: min(var(--schalter2breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter2breite);
         }
 
         .schalter3 {
             background-color: var(--schalter3color);
-            min-width: min(var(--schalter3breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter3breite);
         }
 
         .schalter4 {
             background-color: var(--schalter4color);
-            min-width: min(var(--schalter4breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter4breite);
         }
 
         .schalter5 {
             background-color: var(--schalter5color);
-            min-width: min(var(--schalter5breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter5breite);
         }
         .schalter6 {
             background-color: var(--schalter6color);
-            min-width: min(var(--schalter6breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter6breite);
         }
 
         .schalter7 {
             background-color: var(--schalter7color);
-            min-width: min(var(--schalter7breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter7breite);
         }
 
         .schalter8 {
             background-color: var(--schalter8color);
-            min-width: min(var(--schalter8breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter8breite);
         }
 
         .schalter9 {
             background-color: var(--schalter9color);
-            min-width: min(var(--schalter9breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter9breite);
         }
 
         .schalter10 {
             background-color: var(--schalter10color);
-            min-width: min(var(--schalter10breite), calc(100% - var(--abstand, 10px)));
+            --mindestbreite: var(--schalter10breite);
         }
     </style>
 

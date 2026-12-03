@@ -61,7 +61,7 @@ Schalter 2 bis 10|siehe Schalter 1
 __Einstellungen__
 Name     | Beschreibung
 -------- | ------------------
-Mindestbreite|Die Mindestbreite des Buttons in Pixel. Längere Texte oder eine größere Schrift machen den Button breiter. Sinnvoll z.B., wenn der Aus-Status eine andere Textlänge hat als der Ein-Status: Mit passender Mindestbreite springt der Button beim Schalten nicht. Breiter als die Kachel wird ein Button nie: Zu langer Text endet mit „…“, das Icon bleibt ganz.
+Mindestbreite|Die Mindestbreite des Buttons in Pixel. Längere Texte oder eine größere Schrift machen den Button breiter. Sinnvoll z.B., wenn der Aus-Status eine andere Textlänge hat als der Ein-Status: Mit passender Mindestbreite springt der Button beim Schalten nicht. Beim Umbrechen wird ein Button nie breiter als die Kachel: Zu langer Text endet mit „…“, das Icon bleibt ganz. Beim waagerechten Scrollen wird nicht gekürzt.
 Variablenname anzeigen|Anzeige des Variablennamen aus- oder einschalten.
 Icon anzeigen|Anzeige des Icons aus der Darstellung (Option, Intervall oder Schalter) aus- oder einschalten.
 Variablen-Icon anzeigen|Zeigt statt des Assiziations-Icon das Variablen-Icon an.
