@@ -640,17 +640,17 @@
                 {
                     "type": "NumberSpinner",
                     "name": "Schriftgroesse",
-                    "caption": "Schriftgröße:",
-                    "digits": 1,
-                    "minimum": 0.5,
-                    "maximum": 10.0,
-                    "suffix": "em"
+                    "caption": "Font size:",
+                    "digits": 0,
+                    "minimum": 8,
+                    "maximum": 500,
+                    "suffix": "px"
                 },
                 {
                     "type": "SelectColor",
                     "allowTransparent": "false",
                     "name": "InfoMenueSchriftfarbe",
-                    "caption": "Schriftfarbe:",
+                    "caption": "Font color:",
                     "visible": false
                 }
 

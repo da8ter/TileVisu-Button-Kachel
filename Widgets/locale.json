@@ -26,6 +26,8 @@
             "Switch10:": "Schalter10",
             "Setting": "Einstellung",
             "Font size": "Schriftgröße",
+            "Font size:": "Schriftgröße:",
+            "Font color:": "Schriftfarbe:",
             "Overwrite variable name:": "Variablenname überschreiben",
             "Display value": "Wert anzeigen",
             "Use variable icon": "Variablenicon verwenden",

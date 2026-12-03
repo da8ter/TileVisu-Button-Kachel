@@ -16,6 +16,7 @@ class IPSModuleStrict
     public function Create(): void {}
     public function ApplyChanges(): void {}
     public function Destroy(): void {}
+    public function Migrate(string $JSONData): string { return ''; }
     public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void {}
     public function RequestAction(string $Ident, mixed $Value): void {}
     public function GetVisualizationTile(): string { return ''; }

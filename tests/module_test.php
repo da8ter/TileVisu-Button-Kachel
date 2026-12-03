@@ -95,18 +95,18 @@ $m = tile();
 $expectedTypes = ['bgImage' => 'integer', 'BG_Off' => 'boolean', 'Schriftgroesse' => 'float', 'Bildtransparenz' => 'float',
     'Kachelhintergrundfarbe' => 'integer', 'InfoMenueSchriftfarbe' => 'integer'];
 for ($i = 1; $i <= 10; $i++) {
-    $expectedTypes += ["Schalter$i" => 'integer', "Schalter{$i}Schriftgroesse" => 'float', "Schalter{$i}Breite" => 'float', "Schalter{$i}AltName" => 'string'];
+    $expectedTypes += ["Schalter$i" => 'integer', "Schalter{$i}Breite" => 'float', "Schalter{$i}AltName" => 'string'];
 }
 foreach (['NameSwitch', 'IconSwitch', 'VarIconSwitch', 'AssoSwitch'] as $flag) {
     for ($i = 1; $i <= 10; $i++) $expectedTypes["Schalter$i$flag"] = 'boolean';
 }
-check($m->propertyTypes === $expectedTypes, 'Create registers the same 86 properties with the same types');
+check($m->propertyTypes === $expectedTypes, 'Create registers 76 properties with the same types (unused SchalterNSchriftgroesse gone)');
 check($m->properties['BG_Off'] === true && $m->properties['Schalter1NameSwitch'] === true && $m->properties['Schalter10IconSwitch'] === true
     && $m->properties['Schalter1VarIconSwitch'] === false && $m->properties['Schalter10AssoSwitch'] === true,
     'Boolean defaults are real booleans with the old values');
-check($m->properties['Schriftgroesse'] === 1.0 && $m->properties['Bildtransparenz'] === 0.7 && $m->properties['Schalter5Breite'] === 100.0
+check($m->properties['Schriftgroesse'] === 16.0 && $m->properties['Bildtransparenz'] === 0.7 && $m->properties['Schalter5Breite'] === 100.0
     && $m->properties['Kachelhintergrundfarbe'] === 0 && $m->properties['InfoMenueSchriftfarbe'] === 0xFFFFFF && $m->properties['bgImage'] === 0,
-    'Numeric defaults unchanged');
+    'Numeric defaults unchanged, font size 16 px');
 
 $runlevel = 0;
 $m->ApplyChanges();
@@ -156,7 +156,7 @@ check($state['schalter1'] === 'An' && $state['schalter1breite'] === 120.5 && $st
 check($state['schalter3color'] === '' && $state['schalter7icon'] === 'Door' && $state['schalter9altname'] === 'Neun' && $state['schalter1altname'] === '',
     'Colors, variable icons and alternative names as before');
 check($state['hintergrundfarbe'] === '#FFFFFFFFFFFFFFFF' && $state['infomenueschriftfarbe'] === '#FFFFFF'
-    && $state['schriftgroesse'] === 1.5 && $state['transparenz'] === 0.7, 'Tile settings as before, transparent marker kept');
+    && (float) $state['schriftgroesse'] === 24.0 && $state['transparenz'] === 0.7, 'Tile settings as before, transparent marker kept, an em font size not yet migrated goes out in px');
 check($state['bgimage'] === $defaultUri, 'Default background as before (hook not registered)');
 $watched = [101, 102, 103, 104, 105, 106, 107, 999, 109, 110];
 check(array_keys($m->references) === $watched && array_keys($m->messages) === $watched
@@ -418,5 +418,15 @@ check(str_contains($html, "'#' + wert") && str_contains($html, "removeProperty('
     'The tile turns the hex color into a CSS color and removes it when empty');
 check(str_contains($html, "schluessel.indexOf('hintergrundfarbe') >= 0") && str_contains($html, 'function resetSchalter(n)'),
     'A full update resets all switches first, so switched-off parts disappear');
+
+// --- Schriftgröße in px, Umrechnung aus 1.0.x ---------------------------------------------------------
+$mig = tile(12600);
+$umgerechnet = json_decode($mig->Migrate(json_encode(['configuration' => ['Schriftgroesse' => 1.5, 'Schalter1' => 0], 'attributes' => []])), true);
+check($umgerechnet['configuration'] === ['Schriftgroesse' => 24.0, 'Schalter1' => 0] && $umgerechnet['attributes'] === []
+    && str_contains($mig->Migrate(json_encode(['configuration' => ['Schriftgroesse' => 1.0], 'attributes' => new stdClass()])), '"Schriftgroesse":16.0'),
+    'Migrate converts an em font size from 1.0.x to px once (1.5 em = 24 px, 1 em = 16 px), the rest stays');
+check($mig->Migrate(json_encode(['configuration' => ['Schriftgroesse' => 16.0], 'attributes' => []])) === ''
+    && $mig->Migrate(json_encode(['configuration' => [], 'attributes' => []])) === '', 'Migrate changes nothing for px values or without the property');
+check(str_contains($html, "wert + 'px'") && !str_contains($html, "wert + 'rem'"), 'The tile sets the font size in px');
 
 echo 'OK' . PHP_EOL;

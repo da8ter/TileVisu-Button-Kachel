@@ -12,6 +12,8 @@ class TileVisuWidgetsTile extends IPSModuleStrict
     // Beobachtete Objekte (Referenz und VM_UPDATE), in der bisherigen Reihenfolge
     private const WATCHED_PROPERTIES = ['bgImage', ...self::SWITCHES];
     // Unterstützte Hintergrundbilder nach Dateiendung: wie bisher genau diese, klein geschriebenen Endungen
+    // Bis 1.0.x stand die Schriftgröße in em (Kachel-Grundschrift 16 px)
+    private const REM_PX = 16.0;
     private const IMAGE_TYPES = [
         'bmp' => 'image/bmp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
         'gif' => 'image/gif', 'png' => 'image/png', 'ico' => 'image/x-icon'
@@ -28,48 +30,38 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         // Drei Eigenschaften für die dargestellten Zähler
         $this->RegisterPropertyInteger("bgImage", 0);
         $this->RegisterPropertyBoolean('BG_Off', true);
-        $this->RegisterPropertyFloat('Schriftgroesse', 1);
+        $this->RegisterPropertyFloat('Schriftgroesse', 16.0);
         $this->RegisterPropertyFloat('Bildtransparenz', 0.7);
         $this->RegisterPropertyInteger('Kachelhintergrundfarbe', 0x000000);
         $this->RegisterPropertyInteger('InfoMenueSchriftfarbe', 0xFFFFFF);
         $this->RegisterPropertyInteger('Schalter1', 0);
-        $this->RegisterPropertyFloat('Schalter1Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter1Breite', 100);
         $this->RegisterPropertyString('Schalter1AltName', '');
         $this->RegisterPropertyInteger('Schalter2', 0);
-        $this->RegisterPropertyFloat('Schalter2Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter2Breite', 100);
         $this->RegisterPropertyString('Schalter2AltName', '');
         $this->RegisterPropertyInteger('Schalter3', 0);
-        $this->RegisterPropertyFloat('Schalter3Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter3Breite', 100);
         $this->RegisterPropertyString('Schalter3AltName', '');
         $this->RegisterPropertyInteger('Schalter4', 0);
-        $this->RegisterPropertyFloat('Schalter4Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter4Breite', 100);
         $this->RegisterPropertyString('Schalter4AltName', '');
         $this->RegisterPropertyInteger('Schalter5', 0);
-        $this->RegisterPropertyFloat('Schalter5Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter5Breite', 100);
         $this->RegisterPropertyString('Schalter5AltName', '');
         $this->RegisterPropertyInteger('Schalter6', 0);
-        $this->RegisterPropertyFloat('Schalter6Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter6Breite', 100);
         $this->RegisterPropertyString('Schalter6AltName', '');
         $this->RegisterPropertyInteger('Schalter7', 0);
-        $this->RegisterPropertyFloat('Schalter7Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter7Breite', 100);
         $this->RegisterPropertyString('Schalter7AltName', '');
         $this->RegisterPropertyInteger('Schalter8', 0);
-        $this->RegisterPropertyFloat('Schalter8Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter8Breite', 100);
         $this->RegisterPropertyString('Schalter8AltName', '');
         $this->RegisterPropertyInteger('Schalter9', 0);
-        $this->RegisterPropertyFloat('Schalter9Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter9Breite', 100);
         $this->RegisterPropertyString('Schalter9AltName', '');
         $this->RegisterPropertyInteger('Schalter10', 0);
-        $this->RegisterPropertyFloat('Schalter10Schriftgroesse', 1);
         $this->RegisterPropertyFloat('Schalter10Breite', 100);
         $this->RegisterPropertyString('Schalter10AltName', '');
         $this->RegisterPropertyBoolean('Schalter1NameSwitch', true);
@@ -119,6 +111,30 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         // cacht es unter versionierter Adresse, das Dokument bleibt klein. Ohne Hook wie bisher eingebettet.
         $this->RegisterAttributeString('ImageHookToken', '');
         $this->SetBuffer('ImageHook', $this->RegisterHook(self::IMAGE_HOOK . $this->InstanceID) ? '1' : '');
+    }
+
+    public function Migrate(string $JSONData): string
+    {
+        $data = json_decode($JSONData, true);
+        $value = $data['configuration']['Schriftgroesse'] ?? null;
+        if (!is_array($data) || !is_numeric($value) || self::FontPx((float) $value) === (float) $value) {
+            return '';
+        }
+        $data['configuration']['Schriftgroesse'] = self::FontPx((float) $value);
+        // Leere Teile als Objekt zurückgeben, wie Symcon sie liefert ({} statt [])
+        foreach ($data as $key => $part) {
+            if ($part === []) {
+                $data[$key] = new stdClass();
+            }
+        }
+        // Float bleibt Float (24.0, nicht 24): die Eigenschaft ist eine Float-Eigenschaft
+        return (string) json_encode($data, JSON_PRESERVE_ZERO_FRACTION);
+    }
+
+    // Werte unter 8 stammen aus der em-Zeit (bis 1.0.x)
+    private static function FontPx(float $value): float
+    {
+        return $value >= 8 ? $value : min(500.0, max(8.0, round($value * self::REM_PX, 1)));
     }
 
     public function ApplyChanges(): void
@@ -291,7 +307,8 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         // sprintf('%06X', -1) ergibt #FFFFFFFFFFFFFFFF für „transparent“ – bleibt wie bisher
         $result['hintergrundfarbe'] = '#' . sprintf('%06X', $this->ReadPropertyInteger('Kachelhintergrundfarbe'));
         $result['infomenueschriftfarbe'] = '#' . sprintf('%06X', $this->ReadPropertyInteger('InfoMenueSchriftfarbe'));
-        $result['schriftgroesse'] = $this->ReadPropertyFloat('Schriftgroesse');
+        // px, auch wenn Migrate eine em-Angabe noch nicht umgerechnet hat
+        $result['schriftgroesse'] = self::FontPx($this->ReadPropertyFloat('Schriftgroesse'));
         $result['transparenz'] = $this->ReadPropertyFloat('Bildtransparenz');
         for ($i = 1; $i <= 10; $i++) {
             $result["schalter{$i}altname"] = $this->ReadPropertyString("Schalter{$i}AltName");
