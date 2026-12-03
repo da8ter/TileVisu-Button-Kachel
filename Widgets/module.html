@@ -354,56 +354,69 @@
             font-size: var(--schriftgroesse);
             box-sizing: border-box;
             white-space: nowrap;
+            /* nie breiter als die Kachel: zu langer Text endet mit … */
+            max-width: calc(100% - var(--abstand, 10px));
+            overflow: hidden;
+        }
 
+        /* Name, Doppelpunkt und Wert bilden einen Text; ist er zu lang, endet er mit … (das Icon bleibt) */
+        .schaltertext {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .menueleisterechts > button > span:not(.schaltertext) {
+            flex-shrink: 0;
         }
 
         .schalter1 {
             background-color: var(--schalter1color);
-            min-width: var(--schalter1breite);
+            min-width: min(var(--schalter1breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter2 {
             background-color: var(--schalter2color);
-            min-width: var(--schalter2breite);
+            min-width: min(var(--schalter2breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter3 {
             background-color: var(--schalter3color);
-            min-width: var(--schalter3breite);
+            min-width: min(var(--schalter3breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter4 {
             background-color: var(--schalter4color);
-            min-width: var(--schalter4breite);
+            min-width: min(var(--schalter4breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter5 {
             background-color: var(--schalter5color);
-            min-width: var(--schalter5breite);
+            min-width: min(var(--schalter5breite), calc(100% - var(--abstand, 10px)));
         }
         .schalter6 {
             background-color: var(--schalter6color);
-            min-width: var(--schalter6breite);
+            min-width: min(var(--schalter6breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter7 {
             background-color: var(--schalter7color);
-            min-width: var(--schalter7breite);
+            min-width: min(var(--schalter7breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter8 {
             background-color: var(--schalter8color);
-            min-width: var(--schalter8breite);
+            min-width: min(var(--schalter8breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter9 {
             background-color: var(--schalter9color);
-            min-width: var(--schalter9breite);
+            min-width: min(var(--schalter9breite), calc(100% - var(--abstand, 10px)));
         }
 
         .schalter10 {
             background-color: var(--schalter10color);
-            min-width: var(--schalter10breite);
+            min-width: min(var(--schalter10breite), calc(100% - var(--abstand, 10px)));
         }
     </style>
 
@@ -952,72 +965,52 @@
 
                 <button id="schalter1" class="hidden" onclick="requestAction('Schalter1', 1);">
                     <span class="hidden" id="schalter1icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter1name"></p>
-                    <p class="hidden" id="schalter1doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter1asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter1name"></span><span class="hidden" id="schalter1doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter1asso"></span></span>
                 </button>
 
                 <button id="schalter2" class="hidden" onclick="requestAction('Schalter2', 1);">
                     <span class="hidden" id="schalter2icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter2name"></p>
-                    <p class="hidden" id="schalter2doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter2asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter2name"></span><span class="hidden" id="schalter2doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter2asso"></span></span>
                 </button>
 
                 <button id="schalter3" class="hidden" onclick="requestAction('Schalter3', 1);">
                     <span class="hidden" id="schalter3icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter3name"></p>
-                    <p class="hidden" id="schalter3doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter3asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter3name"></span><span class="hidden" id="schalter3doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter3asso"></span></span>
                 </button>
 
                 <button id="schalter4" class="hidden" onclick="requestAction('Schalter4', 1);">
                     <span class="hidden" id="schalter4icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter4name"></p>
-                    <p class="hidden" id="schalter4doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter4asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter4name"></span><span class="hidden" id="schalter4doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter4asso"></span></span>
                 </button>
 
                 <button id="schalter5" class="hidden" onclick="requestAction('Schalter5', 1);">
                     <span class="hidden" id="schalter5icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter5name"></p>
-                    <p class="hidden" id="schalter5doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter5asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter5name"></span><span class="hidden" id="schalter5doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter5asso"></span></span>
                 </button>
 
                 <button id="schalter6" class="hidden" onclick="requestAction('Schalter6', 1);">
                     <span class="hidden" id="schalter6icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter6name"></p>
-                    <p class="hidden" id="schalter6doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter6asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter6name"></span><span class="hidden" id="schalter6doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter6asso"></span></span>
                 </button>
 
                 <button id="schalter7" class="hidden" onclick="requestAction('Schalter7', 1);">
                     <span class="hidden" id="schalter7icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter7name"></p>
-                    <p class="hidden" id="schalter7doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter7asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter7name"></span><span class="hidden" id="schalter7doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter7asso"></span></span>
                 </button>
 
                 <button id="schalter8" class="hidden" onclick="requestAction('Schalter8', 1);">
                     <span class="hidden" id="schalter8icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter8name"></p>
-                    <p class="hidden" id="schalter8doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter8asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter8name"></span><span class="hidden" id="schalter8doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter8asso"></span></span>
                 </button>
 
                 <button id="schalter9" class="hidden" onclick="requestAction('Schalter9', 1);">
                     <span class="hidden" id="schalter9icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter9name"></p>
-                    <p class="hidden" id="schalter9doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter9asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter9name"></span><span class="hidden" id="schalter9doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter9asso"></span></span>
                 </button>
 
                 <button id="schalter10" class="hidden" onclick="requestAction('Schalter10', 1);">
                     <span class="hidden" id="schalter10icon" style="margin-right: 5px;"></span>
-                    <p class="hidden" id="schalter10name"></p>
-                    <p class="hidden" id="schalter10doppelpunkt">:&nbsp;</p>
-                    <p class="hidden" id="schalter10asso"></p>
+                    <span class="schaltertext"><span class="hidden" id="schalter10name"></span><span class="hidden" id="schalter10doppelpunkt">:&nbsp;</span><span class="hidden" id="schalter10asso"></span></span>
                 </button>
             </div>
         </div>

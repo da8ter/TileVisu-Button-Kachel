@@ -493,6 +493,9 @@ check(str_contains($html, '.scrollen.ueberlauf .maindiv1') && str_contains($html
     'While buttons must scroll, they run to both tile edges; the margins return once they fit with them');
 check(str_contains($html, 'padding: max(7px, 0.15em) max(7px, 0.5em);') && !preg_match('~^\s*padding: 7px;~m', $html),
     'Button padding grows with the font size (7/8 px at 16 px as before)');
+check(str_contains($html, 'text-overflow: ellipsis;') && substr_count($html, '<span class="schaltertext">') === 10 && !str_contains($html, '<p class="hidden" id="schalter') && str_contains($html, '/* nie breiter als die Kachel: zu langer Text endet mit … */')
+    && substr_count($html, 'min-width: min(var(--schalter') === 10 && str_contains($html, 'max-width: calc(100% - var(--abstand, 10px));'),
+    'Too long button content ends with an ellipsis instead of running out of the tile');
 foreach (['ButtonVolleBreite', 'ButtonEckenradius', 'ButtonAbstand', 'ButtonUmbruch'] as $feld) {
     check(str_contains($felder, '"name": "' . $feld . '"'), "Form offers $feld");
 }
