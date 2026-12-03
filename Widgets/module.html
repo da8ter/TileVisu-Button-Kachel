@@ -270,9 +270,15 @@
             flex-shrink: 0;
         }
 
-        /* Muss gescrollt werden, laufen die Buttons rechts bis an den Kachelrand */
+        /* Muss gescrollt werden, laufen die Buttons links und rechts bis an den Kachelrand.
+           Der linke Rand sitzt dann in der Leiste: Am Anfang steht der erste Button wie gewohnt, beim Scrollen läuft er hinaus. */
         .scrollen.ueberlauf .maindiv1 {
+            padding-left: 0;
             padding-right: 0;
+        }
+
+        .scrollen.ueberlauf .menueleisterechts {
+            padding-left: var(--rand-seite, 20px);
         }
 
         /* Buttonbreite 100 %: jeder Button nimmt die ganze Zeile, die Mindestbreite je Button zählt nicht */
@@ -1036,7 +1042,8 @@
                 return;
             }
             const rand = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rand-seite')) || 20;
-            // Platz der ganzen Zeile, nicht der Leiste: die ist nur so breit wie ihre Buttons, wenn sie passen
+            // Platz der ganzen Zeile, nicht der Leiste: die ist nur so breit wie ihre Buttons, wenn sie passen.
+            // Beim Überlauf ist die Zeile um beide Ränder breiter, die Leiste trägt den linken selbst (scrollWidth)
             const platz = leiste.parentElement.clientWidth - (body.classList.contains('ueberlauf') ? rand : 0);
             body.classList.toggle('ueberlauf', leiste.scrollWidth > platz);
         }

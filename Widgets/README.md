@@ -55,7 +55,7 @@ Schriftgröße|Schriftgröße der Buttonbeschriftung in Pixeln (8 bis 500). Wert
 Buttonbreite 100%|Jeder Button nimmt die ganze Breite der Kachel ein; die Mindestbreite der einzelnen Buttons gilt dann nicht.
 Eckenradius|Rundung der Button-Ecken in Pixeln (Vorgabe 5).
 Abstand zwischen den Buttons|Abstand in Pixeln (Vorgabe 10): seitlich der Wert selbst, zwischen den Zeilen das 1,6-Fache.
-Wenn die Kachel zu schmal ist|Buttons umbrechen (Vorgabe) oder waagerecht scrollen. Beim Scrollen bleibt die Scrollleiste unsichtbar und die Buttons laufen rechts bis an den Kachelrand; gewischt wird mit dem Finger, am Rechner mit dem Mausrad.
+Wenn die Kachel zu schmal ist|Buttons umbrechen (Vorgabe) oder waagerecht scrollen. Beim Scrollen bleibt die Scrollleiste unsichtbar und die Buttons laufen links und rechts bis an den Kachelrand; gewischt wird mit dem Finger, am Rechner mit dem Mausrad.
 Schalter 2 bis 10|siehe Schalter 1
 
 __Einstellungen__

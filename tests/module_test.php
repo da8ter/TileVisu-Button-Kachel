@@ -488,9 +488,9 @@ check(str_contains($html, "classList.toggle('vollbreite', wert === true)") && st
     'Tile applies full width, scrolling, corner radius and spacing');
 check(str_contains($html, 'scrollbar-width: none') && str_contains($html, '::-webkit-scrollbar') && str_contains($html, "addEventListener('wheel'"),
     'Scrolling hides the scrollbar and follows the mouse wheel');
-check(str_contains($html, '.scrollen.ueberlauf .maindiv1') && str_contains($html, 'function pruefeUeberlauf()')
+check(str_contains($html, '.scrollen.ueberlauf .maindiv1') && str_contains($html, '.scrollen.ueberlauf .menueleisterechts') && str_contains($html, 'function pruefeUeberlauf()')
     && str_contains($html, 'leiste.parentElement.clientWidth') && str_contains($html, 'new ResizeObserver(pruefeUeberlauf)'),
-    'While buttons must scroll, the right tile margin drops to 0 and returns once they fit with it');
+    'While buttons must scroll, they run to both tile edges; the margins return once they fit with them');
 check(str_contains($html, 'padding: max(7px, 0.15em) max(7px, 0.5em);') && !preg_match('~^\s*padding: 7px;~m', $html),
     'Button padding grows with the font size (7/8 px at 16 px as before)');
 foreach (['ButtonVolleBreite', 'ButtonEckenradius', 'ButtonAbstand', 'ButtonUmbruch'] as $feld) {
