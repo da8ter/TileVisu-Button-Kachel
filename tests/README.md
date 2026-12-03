@@ -12,6 +12,7 @@ git diff --check
 
 `tests/module_test.php` prüft:
 
+- **Identität:** Bibliotheks- und Modul-GUID, Modulname, Klasse und Präfix (`RMH`) wie in der Store-Version 1.0; sonst verlieren bestehende Instanzen ihr Modul.
 - **Module Strict:** `strict_types` als erste Anweisung, `IPSModuleStrict`, alle Methoden voll typisiert, 91 Eigenschaften mit festen Typen und Standardwerten (seit 1.1.0 ohne die ungenutzten `SchalterNSchriftgroesse`, neu `Bildanzeige`, `SchalterNColorSwitch` und das Button-Layout `ButtonVolleBreite`, `ButtonEckenradius`, `ButtonAbstand`, `ButtonUmbruch`), Kernelstart (vor `KR_READY` nichts senden, danach vollständig), keine Referenzen und Abos auf ID 0.
 - **Payload wie bisher:** Schlüssel und Reihenfolge des Voll-Updates und des Kacheldokuments, Werte, Transparenz-Marker `#FFFFFFFFFFFFFFFF`, VM_UPDATE-Nachrichten (auch dieselbe Variable in zwei Schaltern), Maskierung des Start-Skripts, ungültiges UTF-8, `RequestAction` samt Abweisung fremder Idents.
 - **Bild-Hook** `/hook/widgetsimages/<ID>?k=bgimage&v=<Version>&t=<Token>`: Adresse statt Base64 im Voll-Update und im Kacheldokument, Auslieferung (Bytes, Bildtyp, Länge, `Cache-Control`, ETag, 304, `nosniff`), 403 bei falschem oder fehlendem Token, 404 bei unbekanntem Schlüssel oder ohne angezeigten Hintergrund, neue Adresse bei neuem Inhalt.

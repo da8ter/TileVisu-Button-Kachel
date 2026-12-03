@@ -136,10 +136,14 @@ function check(bool $condition, string $label): void
 
 // WIDGETS_MODULE wählt eine andere Fassung der Kachel (Gegenprobe gegen den Stand vor dem Nachrichtenfilter).
 require getenv('WIDGETS_MODULE') ?: __DIR__ . '/../Widgets/module.php';
+// Ältere Fassungen hießen TileVisuWidgetsTile (seit 1.1.0 wieder der Klassenname der Store-Version 1.0).
+if (!class_exists('TileVisuButtonTile') && class_exists('TileVisuWidgetsTile')) {
+    class_alias('TileVisuWidgetsTile', 'TileVisuButtonTile');
+}
 
 // Wie Symcons HookInstance: macht ProcessHookData aufrufbar (öffentlich, : void). Fängt Kopfzeilen und Status ab,
 // damit der Hook ohne Webserver prüfbar ist, und zählt, wie oft der Standard-Hintergrund kodiert wird.
-class ProbeTile extends TileVisuWidgetsTile
+class ProbeTile extends TileVisuButtonTile
 {
     public array $sent = [];
     public int $status = 200;
@@ -175,7 +179,7 @@ function tile(int $instanceID = 12345, bool $standardbild = true): ProbeTile
 }
 function latest(IPSModuleStrict $m): array { return json_decode(end($m->updates), true, 512, JSON_THROW_ON_ERROR); }
 // Startzustand aus dem Kacheldokument: handleMessage(<JSON als JS-String>) am Ende.
-function snapshot(TileVisuWidgetsTile $m): array
+function snapshot(TileVisuButtonTile $m): array
 {
     $html = $m->GetVisualizationTile();
     $prefix = '<script>handleMessage(';

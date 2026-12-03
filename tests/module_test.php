@@ -73,18 +73,27 @@ $html = file_get_contents(__DIR__ . '/../Widgets/module.html');
 $png = file_get_contents(__DIR__ . '/../imgs/kachelhintergrund1.png');
 $defaultUri = 'data:image/png;base64,' . base64_encode($png);
 
+// --- Identität wie die Store-Version 1.0 -----------------------------------------------------------------
+// Andere GUIDs oder ein anderer Name machen jede bestehende Instanz zur Waise („InstanceInterface is not available“).
+$library = json_decode(file_get_contents(__DIR__ . '/../library.json'), true, 512, JSON_THROW_ON_ERROR);
+$module = json_decode(file_get_contents(__DIR__ . '/../Widgets/module.json'), true, 512, JSON_THROW_ON_ERROR);
+check($library['id'] === '{09A93475-7EB7-9AE6-26AC-F7AFD90F4676}', 'Library GUID as in Store version 1.0');
+check($module['id'] === '{21A6460A-A907-7FBC-898F-745EE3CD1E14}', 'Module GUID as in Store version 1.0');
+check($module['name'] === 'TileVisu Button Tile' && $module['prefix'] === 'RMH', 'Module name and prefix as in Store version 1.0');
+check(str_contains($source, "\nclass TileVisuButtonTile extends IPSModuleStrict"), 'Class name matches the module name');
+
 // --- Module Strict -------------------------------------------------------------------------------------
 check(str_starts_with($source, "<?php\n\ndeclare(strict_types=1);\n"), 'strict_types is the first statement');
-check(get_parent_class(TileVisuWidgetsTile::class) === 'IPSModuleStrict', 'Module extends IPSModuleStrict');
+check(get_parent_class(TileVisuButtonTile::class) === 'IPSModuleStrict', 'Module extends IPSModuleStrict');
 $untyped = [];
-foreach ((new ReflectionClass(TileVisuWidgetsTile::class))->getMethods() as $method) {
-    if ($method->getDeclaringClass()->getName() !== TileVisuWidgetsTile::class) continue;
+foreach ((new ReflectionClass(TileVisuButtonTile::class))->getMethods() as $method) {
+    if ($method->getDeclaringClass()->getName() !== TileVisuButtonTile::class) continue;
     $typed = $method->hasReturnType();
     foreach ($method->getParameters() as $parameter) $typed = $typed && $parameter->hasType();
     if (!$typed) $untyped[] = $method->getName();
 }
 check($untyped === [], 'Every module method has typed parameters and a return type');
-check((string) (new ReflectionMethod(TileVisuWidgetsTile::class, 'ProcessHookData'))->getReturnType() === 'void',
+check((string) (new ReflectionMethod(TileVisuButtonTile::class, 'ProcessHookData'))->getReturnType() === 'void',
     'ProcessHookData returns void, compatible with the HookInstance overlay');
 try {
     (new class extends IPSModuleStrict { public function probe(): void { $this->RegisterPropertyBoolean('X', 1); } })->probe();

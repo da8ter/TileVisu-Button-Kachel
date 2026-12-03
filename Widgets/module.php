@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-class TileVisuWidgetsTile extends IPSModuleStrict
+class TileVisuButtonTile extends IPSModuleStrict
 {
     // Idents der Darstellung: jeder Schalter schaltet die Variable seiner gleichnamigen Eigenschaft um
     private const SWITCHES = [
