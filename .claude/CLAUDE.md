@@ -11,7 +11,7 @@ Betriebsdaten dieses Rechners (Zweige, Testsystem, Werkzeuge außerhalb des Repo
 - **`Widgets/`**: einziges Modul, Klasse `TileVisuWidgetsTile`, Präfix `WDT`, `IPSModuleStrict`, ab Symcon 8.1.
 - **Idents** `Schalter1` bis `Schalter10`; `RequestAction` weist alle anderen ab.
 - **Bild-Hook** `/hook/widgetsimages/<ID>`: natives `RegisterHook` in `Create`, Adresse mit Inhaltsversion und Token; ohne Hook oder über der Ausgabegrenze Rückfall auf die Data-URI. Der Hintergrund wird nur gelesen und kodiert, wenn er angezeigt wird. Einzelheiten: `tests/README.md`.
-- **Nachrichtenfilter:** `VM_UPDATE` zählt nur mit `$Data[1] === true` (fehlt die Angabe, wird gesendet); Prüfwerte je Schalter im Puffer `UpdateHashes`, geleert in `ApplyChanges` und beim Erstaufbau.
+- **Nachrichtenfilter:** gesendet wird, wenn sich die Nachricht (Wert **oder** Anzeigetext) ändert, nicht nach `$Data[1]`; Prüfwerte je Schalter im Puffer `UpdateHashes`, geleert in `ApplyChanges` und beim Erstaufbau.
 - **Abos und Referenzen** nur für zugeordnete IDs > 0: Absender 0 heißt bei `RegisterMessage` „jedes Objekt“.
 - **Icon-Baustein** `symcon-icons-shared` (v3) im `<head>` von `module.html`: lädt Symcons `/icons.js` einmal ins Visu-Hauptfenster statt in jede Kachel. Wortgleiche Kopie in mehreren TileVisu-Repos, die Quelle liegt außerhalb des Repos: **nie von Hand ändern**. Icons nur `fa-light`.
 
@@ -32,7 +32,7 @@ Umfang und die Handprobe in einer Symcon-Testinstanz: `tests/README.md`.
 - **Push und Release nur auf Zuruf.** Release: `version`, `build` und `date` in `library.json` hochsetzen (`date` ist ein Unix-Zeitstempel).
 - **Öffentliches Repo:** keine IP-Adressen, Ports, Instanz-IDs, Token, Pfade unter `/Users/`, keine Personendaten – auch nicht in Tests und Kommentaren. FontAwesome Pro ist lizenziert: keine Font-Dateien, Kit-Kennungen oder Lizenzdaten.
 - **Symcon-Standards:** `strict_types`, `IPSModuleStrict` mit vollen Typen, Darstellungen statt Variablenprofilen, Texte über `locale.json`, Nutzertexte sagen „Symcon“.
-- **Kachel-Payload unverändert halten:** die 86 Eigenschaften, Idents und Payload-Schlüssel samt Reihenfolge sind durch die Tests festgeschrieben.
+- **Kachel-Payload unverändert halten:** die 76 Eigenschaften (Stand 1.1.0), Idents und Payload-Schlüssel samt Reihenfolge sind durch die Tests festgeschrieben.
 
 ## Wissen
 

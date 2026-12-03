@@ -188,10 +188,8 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         if ($Message !== VM_UPDATE) {
             return;
         }
-        // Symcon meldet jede Aktualisierung einer Variable, auch ohne neuen Wert: dann bleibt die Kachel, wie sie ist
-        if (!self::ValueChanged($Data)) {
-            return;
-        }
+        // Nicht nach $Data[1] filtern: ein neues Suffix oder eine geänderte Darstellung ändert den Anzeigetext
+        // ohne neuen Wert. Doppelte Nachrichten hält SendUpdateIfChanged zurück.
 
         // Kein Abbruch nach dem ersten Treffer: steht dieselbe Variable in mehreren Schaltern, folgen alle.
         // $result sammelt dabei wie bisher über die Treffer hinweg (die zweite Nachricht wiederholt die erste).
@@ -451,13 +449,6 @@ class TileVisuWidgetsTile extends IPSModuleStrict
             $this->LogMessage('Visualization JSON: ' . $e->getMessage(), KL_ERROR);
             return '{}';
         }
-    }
-
-    // Symcon meldet mit VM_UPDATE jede Aktualisierung; $Data[1] sagt, ob sich der Wert geändert hat.
-    // Fehlt die Angabe (anderes Format), gilt sie als Änderung: lieber senden als eine verschlucken.
-    private static function ValueChanged(array $Data): bool
-    {
-        return !isset($Data[1]) || (bool) $Data[1];
     }
 
     // Schickt die Nachrichten eines Schlüssels nur, wenn sie sich von den zuletzt dazu gesendeten unterscheiden.

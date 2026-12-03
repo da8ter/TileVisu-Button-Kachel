@@ -10,7 +10,7 @@ set_error_handler(static function (int $severity, string $message, string $file,
 
 const VOR_FILTER = '5d49264'; // letzter Stand, der jede Aktualisierung an die Kachel schickte
 
-// VM_UPDATE nur bei echter Wertänderung: Zeilen [Bezeichnung, erwartete Nachrichten, gesendete Nachrichten].
+// VM_UPDATE nur bei geänderter Nachricht (Wert oder Anzeigetext): Zeilen [Bezeichnung, erwartete Nachrichten, gesendete Nachrichten].
 // Läuft auch gegen den Stand vor dem Filter; dort müssen genau die Zeilen fallen, die keine Nachricht erwarten.
 function nachrichtenfilter(): array
 {
@@ -31,7 +31,10 @@ function nachrichtenfilter(): array
     };
     // $Data wie von Symcon: [neuer Wert, geändert, alter Wert, Zeitstempel]
     $update = static fn (int $id, array $data): callable => static fn () => $m->MessageSink(0, $id, VM_UPDATE, $data);
-    $zaehle('Update without a new value ($Data[1] false) sends nothing', 0, $update(101, [false, false, false, 1]));
+    $zaehle('Right after ApplyChanges the current details go out once, even without a new value', 2, $update(101, [false, false, false, 1]));
+    $zaehle('Update without a new value and unchanged text sends nothing', 0, $update(101, [false, false, false, 1]));
+    $variables[101]['formatted'] = 'Aus (neu)';
+    $zaehle('Changed display text without a new value is sent (suffix, presentation)', 2, $update(101, [false, false, false, 1]));
     $variables[101]['value'] = true;
     $variables[101]['formatted'] = 'An';
     $zaehle('Changed value sends value and details', 2, $update(101, [true, true, false, 2]));
@@ -344,7 +347,7 @@ $m->hook(['k' => 'bgimage', 't' => str_repeat('f', 32)]);
 $m->hook(['k' => 'schalter1', 't' => $m->attributes['ImageHookToken']]);
 check($m->defaultEncodings === 0, 'Rejected hook requests encode nothing');
 
-// --- VM_UPDATE nur bei echter Wertänderung -------------------------------------------------------------
+// --- VM_UPDATE nur bei geänderter Nachricht (Wert oder Anzeigetext) ------------------------------------
 $zeilen = nachrichtenfilter();
 foreach ($zeilen as [$label, $erwartet, $ist]) {
     check($ist === $erwartet, $label . ' (' . $ist . ' messages)');
