@@ -460,4 +460,9 @@ check(str_contains($html, "case 'bildanzeige'") && str_contains($html, '/ var(--
 $felder = (string) file_get_contents(__DIR__ . '/../Widgets/form.json');
 check(substr_count($felder, 'ColorSwitch"') === 10 && str_contains($felder, '"name": "Bildanzeige"'), 'Form offers the image display and a color switch per button');
 
+// --- Ränder aus der Visu ------------------------------------------------------------------------------
+check(str_contains($html, "['margintop', '--rand-oben']") && str_contains($html, "['marginside', '--rand-seite']")
+    && str_contains($html, "['marginbottom', '--rand-unten']") && !str_contains($html, 'margin-top: 40px'),
+    'Tile takes its margins from the tile address instead of a fixed 40 px');
+
 echo 'OK' . PHP_EOL;

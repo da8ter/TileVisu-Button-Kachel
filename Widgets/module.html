@@ -191,13 +191,21 @@
             display: flex;
             flex-direction: column;
             flex-wrap: nowrap;
-            justify-content: center;
+            /* safe: zu viele Buttons laufen nach unten über (dort scrollbar), nicht unter den Kachelnamen */
+            justify-content: safe center;
             align-items: center;
             align-content: flex-start;
             box-sizing: border-box;
-            padding: 0px 0px 0px 0px;
+            overflow-y: auto;
+            scrollbar-width: none;
+            /* Ränder kommen von der Visu (Kachelname, Vollbild-Symbol), siehe Skript unten */
+            padding: var(--rand-oben, 40px) var(--rand-seite, 20px) var(--rand-unten, 5px);
         }
 
+
+        .maindiv1::-webkit-scrollbar {
+            display: none;
+        }
 
         .maindiv1:before {
             content: " ";
@@ -228,14 +236,9 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding-left: 20px;
-            padding-right: 20px;
-            padding-top: 5px;
-            padding-bottom: 5px;
             box-sizing: border-box;
-            border-top: 0px dotted #28cdab;
-            margin-top: 40px;
-
+            /* nicht schrumpfen: sonst laufen die Buttons nach oben aus der Leiste */
+            flex-shrink: 0;
         }
 
         .menueleisterechts {
@@ -370,7 +373,16 @@
 
 <script>
 
-    const iconMapping = {
+    // Ränder aus der Kachel-Adresse: so viel Platz brauchen Kachelname und Vollbild-Symbol der Visu
+    (function () {
+        const adresse = new URLSearchParams(window.location.search);
+        [['margintop', '--rand-oben'], ['marginside', '--rand-seite'], ['marginbottom', '--rand-unten']].forEach(function (paar) {
+            const wert = parseFloat(adresse.get(paar[0]));
+            if (!isNaN(wert)) document.documentElement.style.setProperty(paar[1], wert + 'px');
+        });
+    })();
+
+const iconMapping = {
         "Aircraft": "plane-up",
         "Alert": "bell-on",
         "ArrowRight": "right-long",
