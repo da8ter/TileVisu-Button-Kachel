@@ -253,6 +253,11 @@ class TileVisuWidgetsTile extends IPSModuleStrict
             $this->SendDebug('Error in RequestAction', 'Variable to be updated does not exist', 0);
             return;
         }
+        // Ohne Aktion lässt sich die Variable nicht schalten; RequestAction würde nur eine Warnung ins Log schreiben
+        if (!HasAction($variableID)) {
+            $this->SendDebug('RequestAction', 'Variable has no action: ' . $variableID, 0);
+            return;
+        }
         // Umschalten des Werts der Variable
         $currentValue = GetValue($variableID);
         RequestAction($variableID, !$currentValue);

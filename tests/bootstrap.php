@@ -125,6 +125,7 @@ function IPS_VariableProfileExists(string $name): bool { return isset($GLOBALS['
 function IPS_GetVariableProfile(string $name): array { return $GLOBALS['profiles'][$name] ?? throw new RuntimeException('Profile does not exist: ' . $name); }
 function GetValue(int $id): mixed { return IPS_GetVariable($id)['value']; }
 function GetValueFormatted(int $id): string { return IPS_GetVariable($id)['formatted']; }
+function HasAction(int $id): bool { return $GLOBALS['variables'][$id]['action'] ?? true; }
 function RequestAction(int $id, mixed $value): bool { $GLOBALS['actions'][] = [$id, $value]; return true; }
 
 function check(bool $condition, string $label): void

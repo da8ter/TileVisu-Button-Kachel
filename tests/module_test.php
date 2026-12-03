@@ -207,6 +207,9 @@ check($actions === [[101, false]], 'RequestAction toggles the switch variable');
 $actions = [];
 $m->RequestAction('Schalter8', 6);
 check($actions === [], 'A deleted switch variable is not touched');
+$GLOBALS['variables'][102]['action'] = false;
+$m->RequestAction('Schalter2', 1);
+check($actions === [], 'A variable without action is not switched (no warning in the log)');
 foreach (['bgImage', 'Schalter11', 'Schriftgroesse', ''] as $ident) {
     try {
         $m->RequestAction($ident, 1);
