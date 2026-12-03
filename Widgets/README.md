@@ -52,6 +52,10 @@ Name     | Beschreibung
 Schalter1|Bool-Variable, die geschaltet werden soll. Icon und Farbe des Buttons kommen aus ihrer Darstellung (Schalter, Aufzählung oder Wertanzeige; bei älteren Variablen aus dem Variablenprofil). Ist dort keine Farbe eingestellt, wird nur der Text angezeigt und kein farbiger Button.
 Einstellung|Öffnet ein Fenster mit weiteren Konfigurationsmöglichkeiten.
 Schriftgröße|Schriftgröße der Buttonbeschriftung in Pixeln (8 bis 500). Werte aus Version 1.0 (em) werden beim Update umgerechnet.
+Buttonbreite 100%|Jeder Button nimmt die ganze Breite der Kachel ein; die Mindestbreite der einzelnen Buttons gilt dann nicht.
+Eckenradius|Rundung der Button-Ecken in Pixeln (Vorgabe 5).
+Abstand zwischen den Buttons|Abstand in Pixeln (Vorgabe 10): seitlich der Wert selbst, zwischen den Zeilen das 1,6-Fache.
+Wenn die Kachel zu schmal ist|Buttons umbrechen (Vorgabe) oder waagerecht scrollen. Beim Scrollen bleibt die Scrollleiste unsichtbar; gewischt wird mit dem Finger, am Rechner mit dem Mausrad.
 Schalter 2 bis 10|siehe Schalter 1
 
 __Einstellungen__

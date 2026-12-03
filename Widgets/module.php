@@ -36,6 +36,12 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         // 0 = Kachel ausfüllen (wie bis 1.0.x), 1 = auf Breite, 2 = auf Höhe skalieren, 3 = ganz anzeigen
         $this->RegisterPropertyInteger('Bildanzeige', 0);
         $this->RegisterPropertyInteger('Kachelhintergrundfarbe', -1);
+        // Button-Layout; die Vorgaben entsprechen dem Aussehen bis 1.0.x
+        $this->RegisterPropertyBoolean('ButtonVolleBreite', false);
+        $this->RegisterPropertyInteger('ButtonEckenradius', 5);
+        $this->RegisterPropertyInteger('ButtonAbstand', 10);
+        // 0 = Buttons umbrechen, 1 = waagerecht scrollen (ohne Scrollleiste)
+        $this->RegisterPropertyInteger('ButtonUmbruch', 0);
         $this->RegisterPropertyInteger('InfoMenueSchriftfarbe', 0xFFFFFF);
         $this->RegisterPropertyInteger('Schalter1', 0);
         $this->RegisterPropertyFloat('Schalter1Breite', 100);
@@ -329,6 +335,10 @@ class TileVisuWidgetsTile extends IPSModuleStrict
         $result['schriftgroesse'] = self::FontPx($this->ReadPropertyFloat('Schriftgroesse'));
         $result['transparenz'] = $this->ReadPropertyFloat('Bildtransparenz');
         $result['bildanzeige'] = $this->ReadPropertyInteger('Bildanzeige');
+        $result['vollebreite'] = $this->ReadPropertyBoolean('ButtonVolleBreite');
+        $result['eckenradius'] = $this->ReadPropertyInteger('ButtonEckenradius');
+        $result['abstand'] = $this->ReadPropertyInteger('ButtonAbstand');
+        $result['umbruch'] = $this->ReadPropertyInteger('ButtonUmbruch');
         for ($i = 1; $i <= 10; $i++) {
             $result["schalter{$i}altname"] = $this->ReadPropertyString("Schalter{$i}AltName");
         }

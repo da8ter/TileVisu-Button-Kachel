@@ -100,11 +100,13 @@ $expectedTypes = ['bgImage' => 'integer', 'BG_Off' => 'boolean', 'Schriftgroesse
 for ($i = 1; $i <= 10; $i++) {
     $expectedTypes += ["Schalter$i" => 'integer', "Schalter{$i}Breite" => 'float', "Schalter{$i}AltName" => 'string'];
 }
-$expectedTypes = array_slice($expectedTypes, 0, 4, true) + ['Bildanzeige' => 'integer'] + array_slice($expectedTypes, 4, null, true);
+$expectedTypes = array_slice($expectedTypes, 0, 4, true) + ['Bildanzeige' => 'integer'] + array_slice($expectedTypes, 4, 1, true)
+    + ['ButtonVolleBreite' => 'boolean', 'ButtonEckenradius' => 'integer', 'ButtonAbstand' => 'integer', 'ButtonUmbruch' => 'integer']
+    + array_slice($expectedTypes, 5, null, true);
 foreach (['NameSwitch', 'IconSwitch', 'VarIconSwitch', 'AssoSwitch', 'ColorSwitch'] as $flag) {
     for ($i = 1; $i <= 10; $i++) $expectedTypes["Schalter$i$flag"] = 'boolean';
 }
-check($m->propertyTypes === $expectedTypes, 'Create registers 87 properties with fixed types (unused SchalterNSchriftgroesse gone, Bildanzeige and SchalterNColorSwitch new)');
+check($m->propertyTypes === $expectedTypes, 'Create registers 91 properties with fixed types (unused SchalterNSchriftgroesse gone, Bildanzeige, SchalterNColorSwitch and the button layout new)');
 check($m->properties['BG_Off'] === false && $m->properties['Schalter1NameSwitch'] === true && $m->properties['Schalter10IconSwitch'] === true
     && $m->properties['Schalter1VarIconSwitch'] === false && $m->properties['Schalter10AssoSwitch'] === true,
     'Boolean defaults are real booleans; new instances start without default background');
@@ -151,7 +153,8 @@ for ($i = 1; $i <= 10; $i++) {
     if (!in_array($i, [3, 5, 6], true)) $expected[] = "schalter{$i}icon";
     if ($i !== 4) $expected[] = "schalter{$i}asso";
 }
-array_push($expected, 'hintergrundfarbe', 'infomenueschriftfarbe', 'schriftgroesse', 'transparenz', 'bildanzeige');
+array_push($expected, 'hintergrundfarbe', 'infomenueschriftfarbe', 'schriftgroesse', 'transparenz', 'bildanzeige',
+    'vollebreite', 'eckenradius', 'abstand', 'umbruch');
 for ($i = 1; $i <= 10; $i++) $expected[] = "schalter{$i}altname";
 $expected[] = 'bgimage';
 check(array_keys($state) === $expected, 'Full update carries the same keys in the same order as before');
@@ -464,5 +467,29 @@ check(substr_count($felder, 'ColorSwitch"') === 10 && str_contains($felder, '"na
 check(str_contains($html, "['margintop', '--rand-oben']") && str_contains($html, "['marginside', '--rand-seite']")
     && str_contains($html, "['marginbottom', '--rand-unten']") && !str_contains($html, 'margin-top: 40px'),
     'Tile takes its margins from the tile address instead of a fixed 40 px');
+
+// --- Button-Layout ------------------------------------------------------------------------------------
+world();
+$l = tile(12345, false);
+$l->ApplyChanges();
+$voll = latest($l);
+check($voll['vollebreite'] === false && $voll['eckenradius'] === 5 && $voll['abstand'] === 10 && $voll['umbruch'] === 0,
+    'Button layout defaults keep the look up to 1.0.x (own width, 5 px radius, 10 px spacing, wrap)');
+$l->properties['ButtonVolleBreite'] = true;
+$l->properties['ButtonEckenradius'] = 20;
+$l->properties['ButtonAbstand'] = 0;
+$l->properties['ButtonUmbruch'] = 1;
+$l->ApplyChanges();
+$voll = latest($l);
+check($voll['vollebreite'] === true && $voll['eckenradius'] === 20 && $voll['abstand'] === 0 && $voll['umbruch'] === 1,
+    'Button layout reaches the open tile with the full update');
+check(str_contains($html, "classList.toggle('vollbreite', wert === true)") && str_contains($html, "classList.toggle('scrollen', wert === 1)")
+    && str_contains($html, 'border-radius: var(--eckenradius, 5px)') && str_contains($html, 'margin: calc(var(--abstand, 10px) * 0.8) calc(var(--abstand, 10px) / 2)'),
+    'Tile applies full width, scrolling, corner radius and spacing');
+check(str_contains($html, 'scrollbar-width: none') && str_contains($html, '::-webkit-scrollbar') && str_contains($html, "addEventListener('wheel'"),
+    'Scrolling hides the scrollbar and follows the mouse wheel');
+foreach (['ButtonVolleBreite', 'ButtonEckenradius', 'ButtonAbstand', 'ButtonUmbruch'] as $feld) {
+    check(str_contains($felder, '"name": "' . $feld . '"'), "Form offers $feld");
+}
 
 echo 'OK' . PHP_EOL;

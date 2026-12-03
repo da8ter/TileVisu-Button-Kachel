@@ -39,7 +39,13 @@
             "Use variable icon": "Variablenicon verwenden",
             "Display icon": "Icon anzeigen",
             "Display variable name": "Variablenname anzeigen",
-            "Minimum width": "Mindestbreite"
+            "Minimum width": "Mindestbreite",
+            "Button width 100%": "Buttonbreite 100%",
+            "Corner radius:": "Eckenradius:",
+            "Spacing between buttons:": "Abstand zwischen den Buttons:",
+            "If the tile is too narrow:": "Wenn die Kachel zu schmal ist:",
+            "Wrap buttons": "Buttons umbrechen",
+            "Scroll horizontally": "Waagerecht scrollen"
         }
     }
 }

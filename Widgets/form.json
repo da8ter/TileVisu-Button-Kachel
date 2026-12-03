@@ -708,6 +708,36 @@
                     "suffix": "px"
                 },
                 {
+                    "type": "CheckBox",
+                    "name": "ButtonVolleBreite",
+                    "caption": "Button width 100%"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "ButtonEckenradius",
+                    "caption": "Corner radius:",
+                    "minimum": 0,
+                    "maximum": 200,
+                    "suffix": "px"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "ButtonAbstand",
+                    "caption": "Spacing between buttons:",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "suffix": "px"
+                },
+                {
+                    "type": "Select",
+                    "name": "ButtonUmbruch",
+                    "caption": "If the tile is too narrow:",
+                    "options": [
+                        { "caption": "Wrap buttons", "value": 0 },
+                        { "caption": "Scroll horizontally", "value": 1 }
+                    ]
+                },
+                {
                     "type": "SelectColor",
                     "allowTransparent": "false",
                     "name": "InfoMenueSchriftfarbe",

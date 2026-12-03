@@ -249,8 +249,35 @@
             box-sizing: border-box;
             flex-wrap: wrap;
             /* Ermöglicht den Umbruch der Flex-Items */
+            min-width: 0;
+        }
 
+        /* Waagerecht scrollen statt umbrechen, ohne sichtbare Scrollleiste */
+        .scrollen .menueleisterechts {
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+        }
 
+        .scrollen .menueleisterechts::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollen .menueleisterechts > button {
+            flex-shrink: 0;
+        }
+
+        /* Buttonbreite 100 %: jeder Button nimmt die ganze Zeile, die Mindestbreite je Button zählt nicht */
+        .vollbreite .menueleisterechts {
+            width: 100%;
+        }
+
+        .vollbreite .menueleisterechts > button {
+            min-width: 0;
+            width: calc(100% - var(--abstand, 10px));
         }
 
         .schalter1name,
@@ -305,12 +332,10 @@
             flex-direction: row;
             align-items: center;
             justify-content: center;
-            margin-top: 8px;
-            margin-bottom: 8px;
-            margin-left: 5px;
-            margin-right: 5px;
+            /* Abstand 10 px ergibt 8 px oben/unten und 5 px seitlich wie bis 1.0.x */
+            margin: calc(var(--abstand, 10px) * 0.8) calc(var(--abstand, 10px) / 2);
             padding: 7px;
-            border-radius: 5px;
+            border-radius: var(--eckenradius, 5px);
             cursor: pointer;
             border-width: 0px;
             color: #ffffff;
@@ -382,7 +407,7 @@
         });
     })();
 
-const iconMapping = {
+    const iconMapping = {
         "Aircraft": "plane-up",
         "Alert": "bell-on",
         "ArrowRight": "right-long",
@@ -881,6 +906,18 @@ const iconMapping = {
                     case 'transparenz':
                         root.style.setProperty('--transparenz', wert);
                         break;
+                    case 'vollebreite':
+                        document.body.classList.toggle('vollbreite', wert === true);
+                        break;
+                    case 'umbruch':
+                        document.body.classList.toggle('scrollen', wert === 1);
+                        break;
+                    case 'eckenradius':
+                        root.style.setProperty('--eckenradius', wert + 'px');
+                        break;
+                    case 'abstand':
+                        root.style.setProperty('--abstand', wert + 'px');
+                        break;
                     case 'bildanzeige': {
                         // 0 Kachel ausfüllen (bisher), 1 auf Breite, 2 auf Höhe skalieren, 3 ganz anzeigen
                         const anzeige = [['cover', 'bottom'], ['100% auto', 'center'], ['auto 100%', 'center'], ['contain', 'center']][wert] || ['cover', 'bottom'];
@@ -972,3 +1009,13 @@ const iconMapping = {
             </div>
         </div>
     </div>
+    <script>
+        // Beim Scrollen bewegt auch das Mausrad die Buttons waagerecht
+        document.querySelector('.menueleisterechts').addEventListener('wheel', function (ereignis) {
+            const leiste = ereignis.currentTarget;
+            if (!document.body.classList.contains('scrollen') || leiste.scrollWidth <= leiste.clientWidth
+                || Math.abs(ereignis.deltaY) <= Math.abs(ereignis.deltaX)) return;
+            leiste.scrollLeft += ereignis.deltaY;
+            ereignis.preventDefault();
+        }, { passive: false });
+    </script>
