@@ -270,6 +270,11 @@
             flex-shrink: 0;
         }
 
+        /* Muss gescrollt werden, laufen die Buttons rechts bis an den Kachelrand */
+        .scrollen.ueberlauf .maindiv1 {
+            padding-right: 0;
+        }
+
         /* Buttonbreite 100 %: jeder Button nimmt die ganze Zeile, die Mindestbreite je Button zählt nicht */
         .vollbreite .menueleisterechts {
             width: 100%;
@@ -927,6 +932,7 @@
                     }
                 }
             }
+            if (typeof pruefeUeberlauf === 'function') pruefeUeberlauf();
         }
     </script>
 
@@ -1018,4 +1024,22 @@
             leiste.scrollLeft += ereignis.deltaY;
             ereignis.preventDefault();
         }, { passive: false });
+
+        // Rechter Rand 0, solange gescrollt werden muss. Zurück erst, wenn die Buttons auch mit Rand passen,
+        // sonst springt die Klasse hin und her (ohne Rand ist mehr Platz).
+        function pruefeUeberlauf() {
+            const leiste = document.querySelector('.menueleisterechts');
+            const body = document.body;
+            if (!body.classList.contains('scrollen')) {
+                body.classList.remove('ueberlauf');
+                return;
+            }
+            const rand = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rand-seite')) || 20;
+            // Platz der ganzen Zeile, nicht der Leiste: die ist nur so breit wie ihre Buttons, wenn sie passen
+            const platz = leiste.parentElement.clientWidth - (body.classList.contains('ueberlauf') ? rand : 0);
+            body.classList.toggle('ueberlauf', leiste.scrollWidth > platz);
+        }
+        const beobachter = new ResizeObserver(pruefeUeberlauf);
+        beobachter.observe(document.body);
+        document.querySelectorAll('.menueleisterechts > button').forEach(function (knopf) { beobachter.observe(knopf); });
     </script>
